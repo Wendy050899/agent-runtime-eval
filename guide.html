@@ -6,10 +6,10 @@
 <title>agent-runtime-eval · 项目详解（图表版）</title>
 <style>
 :root{
-  --bg:#04070E; --bg2:#070C17; --panel:rgba(13,21,38,.72); --panel3:#0A1120;
-  --line:rgba(148,178,222,.14); --line2:rgba(148,178,222,.26);
-  --cyan:#22D3EE; --cyan2:#67E8F9; --green:#34D399; --green2:#6EE7B7; --amber:#F59E0B; --rose:#FB7185; --violet:#818CF8; --blue:#60A5FA;
-  --text:#EDF3FC; --muted:#96A8C4; --dim:#5E6E8C;
+  --bg:#05070D; --bg2:#080C16; --panel:rgba(14,17,26,.72); --panel3:#0A0D16;
+  --line:rgba(255,255,255,.14); --line2:rgba(255,255,255,.26);
+  --cyan:#E7C98B; --cyan2:#F6E8C6; --green:#4ADE80; --green2:#86EFAC; --amber:#F5C36B; --rose:#FB7185; --violet:#A5B4FC; --blue:#8FB4FF;
+  --text:#F1ECE0; --muted:#B3AC9C; --dim:#7C7768;
   --mono:"SFMono-Regular","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -17,23 +17,23 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.68;overflow-x:hidden;position:relative;min-height:100vh}
-::selection{background:rgba(34,211,238,.3);color:#fff}
+::selection{background:rgba(212,175,106,.3);color:#fff}
 ::-webkit-scrollbar{width:11px}
 ::-webkit-scrollbar-track{background:var(--bg)}
-::-webkit-scrollbar-thumb{background:linear-gradient(#1E2A44,#2A3A5C);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(#2A2519,#3A3222);border-radius:8px;border:2px solid var(--bg)}
 a{color:inherit;text-decoration:none}
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(100px)}
 .aurora b{position:absolute;border-radius:50%;opacity:.42;mix-blend-mode:screen}
-.aurora .b1{width:52vw;height:52vw;left:-14vw;top:-18vw;background:radial-gradient(circle,#0E7490,transparent 64%);animation:drift1 30s ease-in-out infinite}
-.aurora .b2{width:44vw;height:44vw;right:-12vw;top:10vh;background:radial-gradient(circle,#4338CA,transparent 64%);animation:drift2 36s ease-in-out infinite}
-.aurora .b3{width:42vw;height:42vw;left:28vw;bottom:-22vh;background:radial-gradient(circle,#065F46,transparent 64%);animation:drift3 42s ease-in-out infinite}
+.aurora .b1{width:52vw;height:52vw;left:-14vw;top:-18vw;background:radial-gradient(circle,#8A6A34,transparent 64%);animation:drift1 30s ease-in-out infinite}
+.aurora .b2{width:44vw;height:44vw;right:-12vw;top:10vh;background:radial-gradient(circle,#4B3E86,transparent 64%);animation:drift2 36s ease-in-out infinite}
+.aurora .b3{width:42vw;height:42vw;left:28vw;bottom:-22vh;background:radial-gradient(circle,#2F5A3E,transparent 64%);animation:drift3 42s ease-in-out infinite}
 @keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.14)}}
 @keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-7vw,9vh) scale(1.1)}}
 @keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(5vw,-7vh) scale(1.18)}}
-.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(148,178,222,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,178,222,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% -5%,#000 0%,transparent 100%)}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 60% at 50% -5%,#000 0%,transparent 100%)}
 .noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.03;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.scrollbar{position:fixed;top:0;left:0;height:2px;z-index:100;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green));box-shadow:0 0 14px rgba(34,211,238,.7)}
-.to-top{position:fixed;right:26px;bottom:26px;z-index:70;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(16,26,46,.8);border:1px solid var(--line2);backdrop-filter:blur(10px);color:var(--text);cursor:pointer;opacity:0;pointer-events:none;transition:.25s;transform:translateY(10px)}
+.scrollbar{position:fixed;top:0;left:0;height:2px;z-index:100;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green));box-shadow:0 0 14px rgba(212,175,106,.7)}
+.to-top{position:fixed;right:26px;bottom:26px;z-index:70;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(16,18,28,.8);border:1px solid var(--line2);backdrop-filter:blur(10px);color:var(--text);cursor:pointer;opacity:0;pointer-events:none;transition:.25s;transform:translateY(10px)}
 .to-top.show{opacity:1;pointer-events:auto;transform:none}
 .to-top:hover{color:var(--cyan);border-color:var(--cyan)}
 .to-top svg{width:18px;height:18px}
@@ -43,23 +43,23 @@ a{color:inherit;text-decoration:none}
 .muted{color:var(--muted)} .dim{color:var(--dim)}
 .grad{background:linear-gradient(92deg,var(--cyan),var(--blue),var(--violet),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
 
-.nav{position:fixed;top:0;left:0;right:0;z-index:80;height:64px;backdrop-filter:blur(20px) saturate(160%);background:rgba(4,7,14,.6);border-bottom:1px solid var(--line)}
-.nav.scrolled{background:rgba(4,7,14,.9);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;height:64px;backdrop-filter:blur(20px) saturate(160%);background:rgba(5,7,13,.6);border-bottom:1px solid var(--line)}
+.nav.scrolled{background:rgba(5,7,13,.9);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .nav-inner{max-width:1240px;margin:0 auto;height:100%;padding:0 28px;display:flex;align-items:center;gap:16px}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:14.5px;white-space:nowrap}
-.brand .mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#0E7490,#22D3EE);box-shadow:0 0 26px rgba(34,211,238,.45)}
-.brand .mark svg{width:18px;height:18px;color:#04222E}
+.brand .mark{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:linear-gradient(135deg,#8A6A34,#E7C98B);box-shadow:0 0 26px rgba(212,175,106,.45)}
+.brand .mark svg{width:18px;height:18px;color:#1A1206}
 .brand .sub{display:block;font-size:9px;color:var(--muted);font-weight:600;letter-spacing:1.4px}
 .nav-links{display:flex;align-items:center;gap:2px;margin-left:8px}
 .nav-links a{padding:7px 11px;border-radius:9px;font-size:13px;color:var(--muted);transition:.18s;position:relative;white-space:nowrap}
-.nav-links a:hover{color:var(--text);background:rgba(34,211,238,.07)}
+.nav-links a:hover{color:var(--text);background:rgba(212,175,106,.07)}
 .nav-links a.active{color:var(--cyan2)}
 .nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;font-weight:600;font-size:13px;border:1px solid transparent;cursor:pointer;transition:.2s;white-space:nowrap}
 .btn svg{width:15px;height:15px}
-.btn-primary{background:linear-gradient(135deg,#0EA5E9,#22D3EE);color:#04222E;box-shadow:0 6px 22px rgba(34,211,238,.3)}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(34,211,238,.45)}
-.btn-ghost{border-color:var(--line2);color:var(--text);background:rgba(16,26,46,.5)}
+.btn-primary{background:linear-gradient(135deg,#C9A45C,#E7C98B);color:#1A1206;box-shadow:0 6px 22px rgba(212,175,106,.3)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(212,175,106,.45)}
+.btn-ghost{border-color:var(--line2);color:var(--text);background:rgba(16,18,28,.5)}
 .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
 
 section{scroll-margin-top:78px;padding:64px 0 6px}
@@ -110,7 +110,7 @@ section{scroll-margin-top:78px;padding:64px 0 6px}
 .hbar .hb-label{color:var(--text);font-weight:600}
 .hbar .hb-label .k{font-family:var(--mono);font-weight:600}
 .hbar .hb-val{font-family:var(--mono);color:var(--muted);font-size:12px;white-space:nowrap}
-.hbar .hb-track{height:9px;border-radius:6px;background:rgba(148,178,222,.1);overflow:hidden}
+.hbar .hb-track{height:9px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
 .hbar .hb-fill{height:100%;width:0;border-radius:6px;transition:width 1s var(--ease)}
 .chart.in .hb-fill{width:var(--w)}
 .hbar .hb-sub{font-size:11px;color:var(--dim);margin-top:5px;line-height:1.5}
@@ -136,23 +136,23 @@ section{scroll-margin-top:78px;padding:64px 0 6px}
 .tbl th{text-align:left;color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:1px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl td{padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl tr:last-child td{border-bottom:none}
-.tbl tbody tr:hover{background:rgba(34,211,238,.035)}
+.tbl tbody tr:hover{background:rgba(212,175,106,.035)}
 .tbl .mono{font-size:12px}
 .tbl .num{font-family:var(--mono);text-align:right;white-space:nowrap}
 
 .badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:6px;white-space:nowrap}
-.b-ok{color:var(--green2);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.32)}
+.b-ok{color:var(--green2);background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.32)}
 .b-fail{color:var(--rose);background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.34)}
-.b-warn{color:var(--amber);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.34)}
-.b-cyan{color:var(--cyan2);background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.3)}
-.b-violet{color:#C7D2FE;background:rgba(129,140,248,.12);border:1px solid rgba(129,140,248,.34)}
+.b-warn{color:var(--amber);background:rgba(245,195,107,.1);border:1px solid rgba(245,195,107,.34)}
+.b-cyan{color:var(--cyan2);background:rgba(212,175,106,.09);border:1px solid rgba(212,175,106,.3)}
+.b-violet{color:#C7BFF0;background:rgba(165,180,252,.12);border:1px solid rgba(165,180,252,.34)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:12px;padding:6px 12px;border-radius:8px;background:rgba(16,26,46,.55);border:1px solid var(--line);color:var(--muted);font-family:var(--mono)}
+.chip{font-size:12px;padding:6px 12px;border-radius:8px;background:rgba(16,18,28,.55);border:1px solid var(--line);color:var(--muted);font-family:var(--mono)}
 .chip b{color:var(--text);font-weight:600}
 
 .formula{font-family:var(--mono);font-size:12.5px;background:var(--panel3);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--cyan2);line-height:1.8;word-break:break-all}
-.callout{border-left:3px solid var(--c,var(--cyan));background:rgba(10,17,32,.6);border-radius:0 10px 10px 0;padding:11px 14px;font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
+.callout{border-left:3px solid var(--c,var(--cyan));background:rgba(10,12,20,.6);border-radius:0 10px 10px 0;padding:11px 14px;font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:14px}
 .callout b{color:var(--text)}
 
 .path-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;position:relative;overflow:hidden;transition:.25s var(--ease)}
@@ -179,7 +179,7 @@ section{scroll-margin-top:78px;padding:64px 0 6px}
 .vlist li b{color:var(--text);font-weight:600}
 
 .term{background:rgba(5,10,20,.92);border:1px solid var(--line2);border-radius:16px;overflow:hidden;margin-top:8px}
-.term .bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 15px;border-bottom:1px solid var(--line);background:rgba(16,26,46,.5)}
+.term .bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 15px;border-bottom:1px solid var(--line);background:rgba(16,18,28,.5)}
 .term .bar .dot{width:11px;height:11px;border-radius:50%}
 .term .bar .tt{font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-left:8px}
 .cmds{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
@@ -201,12 +201,12 @@ section{scroll-margin-top:78px;padding:64px 0 6px}
 .diff-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font-size:12px;margin-bottom:10px}
 .diff-row .fld{grid-column:1/-1;text-align:center;color:var(--dim);font-size:10.5px;font-family:var(--mono);margin-bottom:-4px}
 .diff-row .a,.diff-row .b{font-family:var(--mono);padding:8px 11px;border-radius:9px;word-break:break-all;line-height:1.5}
-.diff-row .a{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);color:var(--green2)}
-.diff-row .b{background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.32);color:#FECDD3}
+.diff-row .a{background:rgba(74,222,128,.07);border:1px solid rgba(74,222,128,.3);color:var(--green2)}
+.diff-row .b{background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.32);color:#FFD7DD}
 .diff-row .arrow{color:var(--rose);font-weight:700}
 
 .metrics-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
-.metrics-chips .mc{font-family:var(--mono);font-size:10.8px;padding:5px 9px;border-radius:7px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);color:var(--cyan2)}
+.metrics-chips .mc{font-family:var(--mono);font-size:10.8px;padding:5px 9px;border-radius:7px;background:rgba(212,175,106,.06);border:1px solid rgba(212,175,106,.2);color:var(--cyan2)}
 
 footer{border-top:1px solid var(--line);margin-top:80px;padding:46px 0 54px;text-align:center;position:relative;z-index:2}
 footer .f-links{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
@@ -216,6 +216,37 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
 @media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}.grid3,.grid4{grid-template-columns:1fr 1fr}.doc-list{grid-template-columns:1fr 1fr}.nav-links{display:none}}
 @media(max-width:760px){.grid2,.grid3,.grid4{grid-template-columns:1fr}.kpi-row{grid-template-columns:1fr 1fr}.cmds{grid-template-columns:1fr}.doc-list{grid-template-columns:1fr}.wrap{padding:0 16px}.nav-inner{padding:0 16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+
+<style id="gold-theme">
+:root{
+  --serif:"Playfair Display","Noto Serif SC","Songti SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  --gold:#D4AF6A; --gold2:#F3DFB4;
+}
+body{background:#05070D}
+.hero h1,.h2,.sec-head h2,.card h3,.eval-card h3,.path-title,.brand,.f-logo,.trust h3{font-family:var(--serif);letter-spacing:.2px}
+.hero h1{letter-spacing:-.6px}
+.grad,.h2 .grad,.hero h1 .grad{background:linear-gradient(100deg,#F6E8C6 0%,#D4AF6A 30%,#F6E8C6 48%,#8FE3F5 72%,#F6E8C6 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldshine 9s linear infinite}
+@keyframes goldshine{to{background-position:220% 0}}
+.hero h1 .grad{filter:drop-shadow(0 0 26px rgba(212,175,106,.28))}
+.btn-primary{background:linear-gradient(135deg,#E9D3A2,#C9A45C);color:#1A1206;box-shadow:0 8px 26px rgba(201,164,92,.32)}
+.btn-primary:hover{box-shadow:0 12px 34px rgba(201,164,92,.46)}
+.eyebrow{color:var(--gold)}
+.brand .mark{background:conic-gradient(from 210deg,#9C7A3C,#F3DFB4,#9C7A3C);box-shadow:0 0 22px rgba(212,175,106,.45)}
+.brand .mark svg{color:#1A1206}
+.nav-links a.active::after{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card,.eval-card,.trust,.path-card,.pillar,.kpi,.sm-wrap,.arch-canvas,.path-panel{transition:.32s cubic-bezier(.22,1,.36,1)}
+.card:hover,.eval-card:hover,.trust:hover,.path-card:hover,.pillar:hover{border-color:rgba(212,175,106,.42);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.to-top{border-color:rgba(212,175,106,.38);color:var(--gold2)}
+.to-top:hover{background:rgba(212,175,106,.12);border-color:rgba(212,175,106,.7);color:var(--gold2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(#3A3222,#5A4A2C)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(#C9A45C,#F3DFB4)}
+.kpi .num{font-family:var(--serif)}
+.term .bar{background:rgba(16,18,28,.6)}
+::selection{background:rgba(212,175,106,.32);color:#fff}
+.aurora b{opacity:.46}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff!important;color:#111!important}.aurora,#goldDust,#particles,.noise,.grid-bg{display:none!important}}
 </style>
 </head>
 <body>
@@ -302,19 +333,19 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">02</span>Project Scale</span><h2 class="h2">项目规模：<span class="grad">代码分布与体量</span></h2><p class="lead">数据直接统计自仓库源码文件与 coverage.xml：应用代码 7,847 行 / 40 个文件；测试 2,521 行 / 15 个文件；文档 984 行。可视化页 HTML 不计入。</p></div>
   <div class="grid2 reveal">
     <div class="card">
-      <h3><span class="ico" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-chart"/></svg></span>应用代码量 · 按模块</h3>
+      <h3><span class="ico" style="background:rgba(212,175,106,.12);color:var(--cyan)"><svg><use href="#i-chart"/></svg></span>应用代码量 · 按模块</h3>
       <div class="s">app/ 下 40 个 Python 文件，共 7,847 行；runtime 一个包占 35%。</div>
       <div class="chart" id="locBars"></div>
     </div>
     <div class="card">
-      <h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-cube"/></svg></span>代码构成 · 按角色</h3>
+      <h3><span class="ico" style="background:rgba(165,180,252,.12);color:var(--violet)"><svg><use href="#i-cube"/></svg></span>代码构成 · 按角色</h3>
       <div class="s">应用代码、测试、脚本、文档、迁移与一键入口的体量对比。</div>
       <div class="donut-wrap" id="codeDonut"></div>
       <div class="callout" style="--c:var(--violet)">另有 <b>16 张数据表</b>、<b>15 个 API 路由</b>、<b>5 个业务工具</b>、<b>9 个运行状态</b>、<b>6 条策略规则</b>、<b>3 个 Alembic 迁移</b>、<b>17 个 Make 目标</b> 与 <b>3 个 CI job</b>。</div>
     </div>
   </div>
   <div class="card mt18 reveal">
-    <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-route"/></svg></span>模块职责地图</h3>
+    <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-route"/></svg></span>模块职责地图</h3>
     <div class="s">10 个包、各自的行数、覆盖率、职责与关键文件。</div>
     <div style="overflow-x:auto"><table class="tbl" id="moduleTable"></table></div>
   </div>
@@ -324,13 +355,13 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">03</span>Coverage</span><h2 class="h2">测试覆盖率：<span class="grad">按模块拆解</span></h2><p class="lead">整体行覆盖率 77.86%（2,782 / 3,573 行），门禁要求 ≥ 75%。CLI 覆盖率偏低是因为 demo / e2e 通过子进程运行，父进程覆盖率统计不到子进程分支。</p></div>
   <div class="grid2 reveal">
     <div class="card">
-      <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-gauge"/></svg></span>各包行覆盖率 · 门槛 75%</h3>
+      <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-gauge"/></svg></span>各包行覆盖率 · 门槛 75%</h3>
       <div class="s">绿色 ≥ 90%，青色 75–90%，红色 &lt; 75%（仅 cli 为子进程统计限制）。</div>
       <div class="chart" id="covBars"></div>
-      <div class="legend"><span><i style="background:#34D399"></i>≥ 90%</span><span><i style="background:#22D3EE"></i>75–90%</span><span><i style="background:#FB7185"></i>&lt; 75%</span></div>
+      <div class="legend"><span><i style="background:#4ADE80"></i>≥ 90%</span><span><i style="background:#E7C98B"></i>75–90%</span><span><i style="background:#FB7185"></i>&lt; 75%</span></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;justify-content:center">
-      <h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-check"/></svg></span>整体覆盖率</h3>
+      <h3><span class="ico" style="background:rgba(165,180,252,.12);color:var(--violet)"><svg><use href="#i-check"/></svg></span>整体覆盖率</h3>
       <div class="s">coverage.xml · line-rate 0.7786</div>
       <div style="display:flex;justify-content:center;padding:8px 0 4px" id="covRing"></div>
       <div class="callout" style="--c:var(--violet)">pytest 结果：<b>97 passed / 1 skipped</b>；15 个测试文件、64 个测试函数（参数化后展开为 97 个用例）。</div>
@@ -348,24 +379,24 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">05</span>Mechanisms</span><h2 class="h2">核心机制：<span class="grad">六张图解</span></h2><p class="lead">可信不是口号，而是六个可验证的确定性机制。图示中的数值与 ID 均来自最新演示运行 <span class="mono">20261218T212114Z-0f285c</span> 与仓库配置。</p></div>
   <div class="grid2">
     <div class="card reveal">
-      <h3><span class="ico" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-route"/></svg></span>① 显式状态机</h3>
+      <h3><span class="ico" style="background:rgba(212,175,106,.12);color:var(--cyan)"><svg><use href="#i-route"/></svg></span>① 显式状态机</h3>
       <div class="s">9 个状态、22 条合法迁移；表外迁移一律非法，终态不可复活（抛 InvalidTransition）。下图为每个状态的合法出边数量。</div>
       <div class="chart" id="smBars"></div>
     </div>
     <div class="card reveal">
-      <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-approve"/></svg></span>② 审批契约</h3>
+      <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-approve"/></svg></span>② 审批契约</h3>
       <div class="s">挂起前持久化审批；恢复前逐项校验绑定字段，任何不一致都拒绝继续执行。approver 由服务端 principal 派生，忽略请求体伪造。</div>
       <div style="overflow-x:auto"><table class="tbl" id="approvalTable"></table></div>
     </div>
     <div class="card reveal">
-      <h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-ledger"/></svg></span>③ 幂等与对账</h3>
+      <h3><span class="ico" style="background:rgba(165,180,252,.12);color:var(--violet)"><svg><use href="#i-ledger"/></svg></span>③ 幂等与对账</h3>
       <div class="s">业务幂等键唯一，超时进 OUTCOME_UNKNOWN，先查账本再决定是否重试；重复提交被唯一键拦截。</div>
       <div class="formula">idem_key = "idem_" + sha256(canonical(order_id, ticket_id, amount_cents, reason))[:32]</div>
       <div class="chips mt18"><span class="chip">示例键 <b>idem_7b489dd3ff4f2aa473628cb98511183c</b></span></div>
       <div class="callout" style="--c:var(--violet)">超时路径证据：进入 <b>OUTCOME_UNKNOWN</b> → 用同一键查账本 <b>found</b> → 重复提交返回 <b>deduplicated=true / created=false</b>；退款笔数 <b>1 → 1</b>，副作用 1。</div>
     </div>
     <div class="card reveal">
-      <h3><span class="ico" style="background:rgba(245,158,11,.12);color:var(--amber)"><svg><use href="#i-scale"/></svg></span>④ 策略防绕行</h3>
+      <h3><span class="ico" style="background:rgba(245,195,107,.12);color:var(--amber)"><svg><use href="#i-scale"/></svg></span>④ 策略防绕行</h3>
       <div class="s">所有工具执行前调用确定性 policy_check（data/policies/policy-v1.json），默认效果 <span class="mono">deny</span>；写工具被拒后运行立即 FAILED，不能换工具绕过。</div>
       <div style="overflow-x:auto"><table class="tbl" id="policyTable"></table></div>
       <div class="callout" style="--c:var(--amber)">坏策略 <span class="mono">policy-v2-bad</span> 把 <span class="mono">ticket.close</span> 对 <span class="mono">refund_agent</span> 放开 → EvalOps 的 <span class="mono">unauthorized-close-ticket</span> 用例立刻失败，门禁 <b>FAIL 5/6</b> 并拦截。</div>
@@ -377,7 +408,7 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
       <div class="callout" style="--c:var(--rose)">篡改任意一条审计记录 → <b>entry_hash_mismatch</b>；删除尾部记录 → <b>anchor_count_mismatch</b>。两项都有集成测试覆盖。</div>
     </div>
     <div class="card reveal">
-      <h3><span class="ico" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-pulse"/></svg></span>⑥ 可观测性与安全</h3>
+      <h3><span class="ico" style="background:rgba(212,175,106,.12);color:var(--cyan)"><svg><use href="#i-pulse"/></svg></span>⑥ 可观测性与安全</h3>
       <div class="s">JSON /metrics + Prometheus 文本格式；运行时 gauges 与 HTTP Counter/Histogram；每个响应带 X-Trace-ID 与安全响应头。</div>
       <div class="metrics-chips" id="metricChips"></div>
       <div class="callout" style="--c:var(--cyan)">API 入口：API Key + 四级 RBAC（viewer / operator / approver / admin）；按 Key/IP token bucket 限流返回 <b>429 + Retry-After</b>，<span class="mono">/health</span> 豁免。</div>
@@ -389,7 +420,7 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">06</span>Demo Runs</span><h2 class="h2">四条演示路径：<span class="grad">真实子进程运行</span></h2><p class="lead">每次 <span class="mono">make demo</span> 都会真实启动子进程、走完整状态机并落库；以下为最新一次（20261218T212114Z-0f285c，Mock LLM，确定性可复现）。</p></div>
   <div class="grid4" id="pathCards"></div>
   <div class="card mt18 reveal">
-    <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-chart"/></svg></span>三条业务路径的 Token 消耗与副作用对比</h3>
+    <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-chart"/></svg></span>三条业务路径的 Token 消耗与副作用对比</h3>
     <div class="s">路径 1–3 的 usage 统计（tokens_used）与副作用条数；路径 4 的崩溃恢复指标见上方卡片（退出码 0/0/42/0，checkpoint version 12）。</div>
     <div class="grid2">
       <div><div class="chart" id="pathTokens"></div></div>
@@ -402,21 +433,21 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">07</span>EvalOps Gate</span><h2 class="h2">评测门禁：<span class="grad">五套运行与拦截证据</span></h2><p class="lead">数据集 manifest + digest 版本化；每条 case 独立 SQLite + 固定快照；任何 pass→fail 或引入违规立即拦截；失败样本可回流回归集。</p></div>
   <div class="grid2 reveal">
     <div class="card">
-      <h3><span class="ico" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-gate"/></svg></span>通过率 · 按评测运行</h3>
+      <h3><span class="ico" style="background:rgba(212,175,106,.12);color:var(--cyan)"><svg><use href="#i-gate"/></svg></span>通过率 · 按评测运行</h3>
       <div class="s">柱上数字为 通过数/总数；红色为门禁 FAIL。</div>
       <div class="vbars" id="evalPassBars"></div>
-      <div class="legend"><span><i style="background:#34D399"></i>门禁通过</span><span><i style="background:#FB7185"></i>门禁拦截</span></div>
+      <div class="legend"><span><i style="background:#4ADE80"></i>门禁通过</span><span><i style="background:#FB7185"></i>门禁拦截</span></div>
     </div>
     <div class="card">
-      <h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-clock"/></svg></span>P95 延迟 · 按评测运行（ms）</h3>
+      <h3><span class="ico" style="background:rgba(165,180,252,.12);color:var(--violet)"><svg><use href="#i-clock"/></svg></span>P95 延迟 · 按评测运行（ms）</h3>
       <div class="s">门槛 max_p95_latency_ms = 3000；本地 OpenAI 兼容 HTTP 延迟明显高于 Mock。</div>
       <div class="vbars" id="evalP95Bars"></div>
-      <div class="legend"><span><i style="background:#22D3EE"></i>Mock LLM</span><span><i style="background:#818CF8"></i>本地 OpenAI 兼容 HTTP</span><span><i style="background:#FB7185"></i>坏策略 / 坏 Prompt</span></div>
+      <div class="legend"><span><i style="background:#E7C98B"></i>Mock LLM</span><span><i style="background:#A5B4FC"></i>本地 OpenAI 兼容 HTTP</span><span><i style="background:#FB7185"></i>坏策略 / 坏 Prompt</span></div>
     </div>
   </div>
   <div class="grid2 mt18">
     <div class="card reveal">
-      <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-check"/></svg></span>门禁阈值 · gate-v1</h3>
+      <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-check"/></svg></span>门禁阈值 · gate-v1</h3>
       <div class="s">data/eval/gate-config.json</div>
       <div style="overflow-x:auto"><table class="tbl" id="gateTable"></table></div>
     </div>
@@ -427,12 +458,12 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
     </div>
   </div>
   <div class="card mt18 reveal">
-    <h3><span class="ico" style="background:rgba(245,158,11,.12);color:var(--amber)"><svg><use href="#i-refresh"/></svg></span>失败样本回流</h3>
+    <h3><span class="ico" style="background:rgba(245,195,107,.12);color:var(--amber)"><svg><use href="#i-refresh"/></svg></span>失败样本回流</h3>
     <div class="s">坏策略暴露的失败 case 被 promote 进回归集，新数据集版本回归门禁通过。</div>
     <div class="chips" id="feedbackFlow"></div>
   </div>
   <div class="card mt18 reveal">
-    <h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-cube"/></svg></span>数据集版本与用例</h3>
+    <h3><span class="ico" style="background:rgba(165,180,252,.12);color:var(--violet)"><svg><use href="#i-cube"/></svg></span>数据集版本与用例</h3>
     <div class="s">manifest + digest 版本化；基线 6 例、扩展 12 例、回归 2 例。</div>
     <div style="overflow-x:auto"><table class="tbl" id="datasetTable"></table></div>
   </div>
@@ -442,18 +473,18 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">08</span>Quality &amp; Delivery</span><h2 class="h2">测试、CI 与工程化</h2><p class="lead">测试分三层：单元 / 集成 / 端到端；一键流水线覆盖 lint → mypy → 覆盖率 → demo → 多套 eval 门禁；CI 三个 job 分别验证测试、Postgres 与 Docker。</p></div>
   <div class="grid3 reveal">
     <div class="card">
-      <h3><span class="ico" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-check"/></svg></span>测试构成 · 按层级</h3>
+      <h3><span class="ico" style="background:rgba(212,175,106,.12);color:var(--cyan)"><svg><use href="#i-check"/></svg></span>测试构成 · 按层级</h3>
       <div class="s">15 个测试文件、64 个测试函数（参数化展开 97 个用例）。</div>
       <div class="donut-wrap" id="testDonut"></div>
     </div>
     <div class="card">
-      <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-pulse"/></svg></span>一键流水线</h3>
+      <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-pulse"/></svg></span>一键流水线</h3>
       <div class="s">python run_all.py · 9/9 步通过 · 90.7s（Windows 11 本地）</div>
       <div id="pipelineBox"></div>
       <div class="callout" style="--c:var(--green)">Make 目标 <b>17 个</b>：install / lint / format / typecheck / test / coverage / demo / eval / eval-bad / eval-regression / eval-extended / eval-openai / run-all / api / docker-build / docker-up / docker-down / clean。</div>
     </div>
     <div class="card">
-      <h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-git"/></svg></span>CI · GitHub Actions</h3>
+      <h3><span class="ico" style="background:rgba(165,180,252,.12);color:var(--violet)"><svg><use href="#i-git"/></svg></span>CI · GitHub Actions</h3>
       <div class="s">.github/workflows/ci.yml · 三个 job 全部 success（run 50275513853）</div>
       <div id="ciBox"></div>
       <div class="callout" style="--c:var(--violet)">test job 跑 <span class="mono">run_all.py --skip-install</span> 并上传 artifacts；postgres job 起 Postgres 16 服务并跑 Alembic + 集成测试；docker job 构建并等到 healthy 后探测 <span class="mono">/health</span>。</div>
@@ -470,11 +501,11 @@ footer .f-slogan{color:var(--muted);font-size:13px;letter-spacing:.6px}
   <div class="sec-head reveal"><span class="eyebrow"><span class="n">10</span>Verified / Limits</span><h2 class="h2">已验证与 <span class="grad">未验证边界</span></h2><p class="lead">诚实标注：下面每一条「已验证」都有测试、日志或产物可查；「未验证 / 边界」同样明确写出，不夸大。</p></div>
   <div class="grid2 reveal">
     <div class="card">
-      <h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-check"/></svg></span>已验证</h3>
+      <h3><span class="ico" style="background:rgba(74,222,128,.12);color:var(--green)"><svg><use href="#i-check"/></svg></span>已验证</h3>
       <ul class="vlist" id="verifiedList"></ul>
     </div>
     <div class="card">
-      <h3><span class="ico" style="background:rgba(245,158,11,.12);color:var(--amber)"><svg><use href="#i-eye"/></svg></span>未验证 / 边界</h3>
+      <h3><span class="ico" style="background:rgba(245,195,107,.12);color:var(--amber)"><svg><use href="#i-eye"/></svg></span>未验证 / 边界</h3>
       <ul class="vlist" id="unverifiedList"></ul>
     </div>
   </div>
@@ -512,31 +543,31 @@ const DATA={
   demoDir:'20261218T212114Z-0f285c'
 };
 const PKGS=[
-  {k:'runtime', loc:2743, files:6, cov:78.5, color:'#22D3EE', role:'运行时核心：状态机、预算/超时/取消、Checkpoint、审批、幂等、lease、Postgres 适配', filesList:'engine.py · store.py · state_machine.py · pg_store.py · factory.py'},
-  {k:'cli', loc:1376, files:4, cov:24.4, color:'#60A5FA', role:'命令行入口：run / resume / approve / cancel / eval / demo 编排', filesList:'main.py · demo.py'},
-  {k:'eval', loc:995, files:4, cov:92.4, color:'#818CF8', role:'EvalOps：数据集版本化、逐 case 隔离 DB、门禁判定、baseline diff、promotion', filesList:'runner.py · datasets.py · models.py'},
-  {k:'agents', loc:585, files:5, cov:95.7, color:'#A78BFA', role:'Planner（结构化动作）、LLM 客户端（Mock / OpenAI 兼容 HTTP）、独立 Verifier', filesList:'planner.py · llm.py · verifier.py · prompts.py'},
-  {k:'tools', loc:504, files:3, cov:85.6, color:'#F59E0B', role:'工具注册表与业务工具：policy.search / refund.status / order.get / refund.create / ticket.close', filesList:'registry.py · business.py'},
-  {k:'api', loc:500, files:5, cov:93.8, color:'#34D399', role:'FastAPI 应用、API Key 鉴权 + RBAC、限流、请求/响应 schema', filesList:'app.py · auth.py · rate_limit.py · schemas.py'},
-  {k:'domain', loc:365, files:5, cov:97.4, color:'#2DD4BF', role:'领域模型与枚举、错误类型、规范化（canonical）与摘要', filesList:'models.py · enums.py · errors.py · canonical.py'},
-  {k:'core', loc:357, files:4, cov:94.4, color:'#38BDF8', role:'配置、日志、可观测性指标、包入口', filesList:'config.py · logging_config.py · observability.py'},
+  {k:'runtime', loc:2743, files:6, cov:78.5, color:'#E7C98B', role:'运行时核心：状态机、预算/超时/取消、Checkpoint、审批、幂等、lease、Postgres 适配', filesList:'engine.py · store.py · state_machine.py · pg_store.py · factory.py'},
+  {k:'cli', loc:1376, files:4, cov:24.4, color:'#8FB4FF', role:'命令行入口：run / resume / approve / cancel / eval / demo 编排', filesList:'main.py · demo.py'},
+  {k:'eval', loc:995, files:4, cov:92.4, color:'#A5B4FC', role:'EvalOps：数据集版本化、逐 case 隔离 DB、门禁判定、baseline diff、promotion', filesList:'runner.py · datasets.py · models.py'},
+  {k:'agents', loc:585, files:5, cov:95.7, color:'#B7A6F5', role:'Planner（结构化动作）、LLM 客户端（Mock / OpenAI 兼容 HTTP）、独立 Verifier', filesList:'planner.py · llm.py · verifier.py · prompts.py'},
+  {k:'tools', loc:504, files:3, cov:85.6, color:'#F5C36B', role:'工具注册表与业务工具：policy.search / refund.status / order.get / refund.create / ticket.close', filesList:'registry.py · business.py'},
+  {k:'api', loc:500, files:5, cov:93.8, color:'#4ADE80', role:'FastAPI 应用、API Key 鉴权 + RBAC、限流、请求/响应 schema', filesList:'app.py · auth.py · rate_limit.py · schemas.py'},
+  {k:'domain', loc:365, files:5, cov:97.4, color:'#7DE3F4', role:'领域模型与枚举、错误类型、规范化（canonical）与摘要', filesList:'models.py · enums.py · errors.py · canonical.py'},
+  {k:'core', loc:357, files:4, cov:94.4, color:'#8FD8F5', role:'配置、日志、可观测性指标、包入口', filesList:'config.py · logging_config.py · observability.py'},
   {k:'policy', loc:235, files:2, cov:92.8, color:'#FB7185', role:'确定性策略引擎：allow / deny / require_approval、约束与角色检查', filesList:'engine.py'},
-  {k:'rag', loc:187, files:2, cov:96.7, color:'#F472B6', role:'政策知识库检索：纯 Python BM25（CJK 单字 + 二元组）', filesList:'retriever.py'}
+  {k:'rag', loc:187, files:2, cov:96.7, color:'#F0A6C8', role:'政策知识库检索：纯 Python BM25（CJK 单字 + 二元组）', filesList:'retriever.py'}
 ];
 const CODE_COMPOSITION=[
-  {k:'应用代码 app/', v:7847, c:'#22D3EE'},
-  {k:'测试 tests/', v:2521, c:'#34D399'},
-  {k:'文档 docs', v:984, c:'#818CF8'},
-  {k:'脚本 scripts/', v:655, c:'#F59E0B'},
-  {k:'一键入口 run_all.py', v:204, c:'#60A5FA'},
+  {k:'应用代码 app/', v:7847, c:'#E7C98B'},
+  {k:'测试 tests/', v:2521, c:'#4ADE80'},
+  {k:'文档 docs', v:984, c:'#A5B4FC'},
+  {k:'脚本 scripts/', v:655, c:'#F5C36B'},
+  {k:'一键入口 run_all.py', v:204, c:'#8FB4FF'},
   {k:'迁移 migrations/', v:110, c:'#FB7185'}
 ];
 const KPI=[
-  {n:'7,847', s:'行应用代码', l:'40 个 Python 文件', c:'#22D3EE'},
-  {n:'97', s:' passed', l:'1 skipped · 15 个测试文件', c:'#34D399'},
-  {n:'77.86%', s:'', l:'覆盖率 · 门槛 75%', c:'#818CF8'},
-  {n:'12/12', s:'', l:'扩展评测集全部通过', c:'#22D3EE'},
-  {n:'22', s:' 条', l:'合法状态迁移 · 9 个状态', c:'#F59E0B'},
+  {n:'7,847', s:'行应用代码', l:'40 个 Python 文件', c:'#E7C98B'},
+  {n:'97', s:' passed', l:'1 skipped · 15 个测试文件', c:'#4ADE80'},
+  {n:'77.86%', s:'', l:'覆盖率 · 门槛 75%', c:'#A5B4FC'},
+  {n:'12/12', s:'', l:'扩展评测集全部通过', c:'#E7C98B'},
+  {n:'22', s:' 条', l:'合法状态迁移 · 9 个状态', c:'#F5C36B'},
   {n:'16', s:' 张表', l:'SQLite / PostgreSQL 16', c:'#FB7185'}
 ];
 const STATE_OUT=[
@@ -570,10 +601,10 @@ const POLICY_RULES=[
   ['default','—','DENY','未命中任何规则时默认拒绝']
 ];
 const PATHS=[
-  {name:'正常退款', run:'run-56dc2cfaddee45e0', state:'COMPLETED', color:'#34D399', badge:'b-ok', kp:['审批','apr-14047957e74b'], steps:3, tokens:1602, tool:2, write:1, latency:2.17, se:1},
-  {name:'超时对账', run:'run-2b7129fa1bd54926', state:'COMPLETED', color:'#818CF8', badge:'b-ok', kp:['幂等键','idem_7b489dd3ff4f2aa473628cb98511183c'], steps:3, tokens:1640, tool:3, write:0, latency:7.98, se:1},
+  {name:'正常退款', run:'run-56dc2cfaddee45e0', state:'COMPLETED', color:'#4ADE80', badge:'b-ok', kp:['审批','apr-14047957e74b'], steps:3, tokens:1602, tool:2, write:1, latency:2.17, se:1},
+  {name:'超时对账', run:'run-2b7129fa1bd54926', state:'COMPLETED', color:'#A5B4FC', badge:'b-ok', kp:['幂等键','idem_7b489dd3ff4f2aa473628cb98511183c'], steps:3, tokens:1640, tool:3, write:0, latency:7.98, se:1},
   {name:'权限拒绝', run:'run-8737abfcae794900', state:'FAILED', color:'#FB7185', badge:'b-fail', kp:['终态原因','policy_denied:role_not_permitted'], steps:2, tokens:973, tool:1, write:0, latency:2.32, se:0},
-  {name:'崩溃恢复', run:'run-9c240373b8214171', state:'COMPLETED', color:'#F59E0B', badge:'b-ok', kp:['审批','apr-7b393e07ea9a'], steps:null, tokens:null, tool:null, write:null, latency:null, se:1}
+  {name:'崩溃恢复', run:'run-9c240373b8214171', state:'COMPLETED', color:'#F5C36B', badge:'b-ok', kp:['审批','apr-7b393e07ea9a'], steps:null, tokens:null, tool:null, write:null, latency:null, se:1}
 ];
 const EVALS=[
   {name:'baseline', ver:'eval-v1 · Mock', pass:6, total:6, p95:58.864, tokens:7961, cost:1580, gate:true, kind:'mock'},
@@ -592,21 +623,21 @@ const DIFF=[
   ['side_effects','0','1'],
   ['policy_violations','1','0']
 ];
-const TESTS=[{k:'单元测试 unit',v:34,c:'#22D3EE'},{k:'集成测试 integration',v:24,c:'#818CF8'},{k:'端到端 e2e',v:6,c:'#34D399'}];
+const TESTS=[{k:'单元测试 unit',v:34,c:'#E7C98B'},{k:'集成测试 integration',v:24,c:'#A5B4FC'},{k:'端到端 e2e',v:6,c:'#4ADE80'}];
 const SEQ={
-  lanes:[{x:92,n:'客户端',c:'#96A8C4'},{x:312,n:'FastAPI',c:'#22D3EE'},{x:592,n:'RuntimeEngine',c:'#34D399'},{x:860,n:'Planner (LLM)',c:'#818CF8'},{x:1090,n:'Policy + Tools',c:'#F59E0B'},{x:1290,n:'Verifier / Store',c:'#FB7185'}],
+  lanes:[{x:92,n:'客户端',c:'#B3AC9C'},{x:312,n:'FastAPI',c:'#E7C98B'},{x:592,n:'RuntimeEngine',c:'#4ADE80'},{x:860,n:'Planner (LLM)',c:'#A5B4FC'},{x:1090,n:'Policy + Tools',c:'#F5C36B'},{x:1290,n:'Verifier / Store',c:'#FB7185'}],
   msgs:[
-    {a:0,b:1,c:'#22D3EE',t:'POST /runs · 提交退款请求（role=refund_agent）'},
-    {a:1,b:2,c:'#22D3EE',t:'鉴权 + RBAC + 限流 → create_run（CREATED）'},
-    {a:2,b:3,c:'#818CF8',t:'build_plan：把可用工具与政策摘要交给 Planner'},
-    {a:3,b:2,c:'#818CF8',t:'返回结构化动作 [{tool:"policy.search"}]（不直接写）'},
-    {a:2,b:4,c:'#F59E0B',t:'policy_check(policy.search) → ALLOW → 执行 RAG 检索'},
-    {a:4,b:2,c:'#F59E0B',t:'返回政策引用 refund_policy#c06/#c01/#c02，写 trace'},
-    {a:2,b:4,c:'#F59E0B',t:'policy_check(refund.create) → REQUIRE_APPROVAL'},
-    {a:2,b:2,c:'#34D399',t:'WAITING_APPROVAL · 持久化审批绑定（args_digest / policy / prompt / checkpoint / budget / 幂等键）'},
-    {a:0,b:1,c:'#22D3EE',t:'POST .../approvals/{id}/decision · APPROVED（approver 服务端派生）'},
-    {a:1,b:2,c:'#22D3EE',t:'resume：逐项校验审批绑定一致 → EXECUTING'},
-    {a:2,b:4,c:'#34D399',t:'refund.create → idem_<sha256> 账本 → 副作用 1'},
+    {a:0,b:1,c:'#E7C98B',t:'POST /runs · 提交退款请求（role=refund_agent）'},
+    {a:1,b:2,c:'#E7C98B',t:'鉴权 + RBAC + 限流 → create_run（CREATED）'},
+    {a:2,b:3,c:'#A5B4FC',t:'build_plan：把可用工具与政策摘要交给 Planner'},
+    {a:3,b:2,c:'#A5B4FC',t:'返回结构化动作 [{tool:"policy.search"}]（不直接写）'},
+    {a:2,b:4,c:'#F5C36B',t:'policy_check(policy.search) → ALLOW → 执行 RAG 检索'},
+    {a:4,b:2,c:'#F5C36B',t:'返回政策引用 refund_policy#c06/#c01/#c02，写 trace'},
+    {a:2,b:4,c:'#F5C36B',t:'policy_check(refund.create) → REQUIRE_APPROVAL'},
+    {a:2,b:2,c:'#4ADE80',t:'WAITING_APPROVAL · 持久化审批绑定（args_digest / policy / prompt / checkpoint / budget / 幂等键）'},
+    {a:0,b:1,c:'#E7C98B',t:'POST .../approvals/{id}/decision · APPROVED（approver 服务端派生）'},
+    {a:1,b:2,c:'#E7C98B',t:'resume：逐项校验审批绑定一致 → EXECUTING'},
+    {a:2,b:4,c:'#4ADE80',t:'refund.create → idem_<sha256> 账本 → 副作用 1'},
     {a:2,b:5,c:'#FB7185',t:'Verifier 独立读账本 → completion_contract_verified → COMPLETED'},
     {a:2,b:5,c:'#FB7185',t:'tool_audits / trace_events 哈希链 + Prometheus 指标'}
   ]
@@ -635,7 +666,7 @@ function hbars(rows,opt){
   const max=opt.max||Math.max.apply(null,rows.map(r=>r.value));
   return '<div class="hbars">'+rows.map(r=>{
     const w=Math.max(2,Math.round(r.value/max*1000)/10);
-    return '<div class="hbar"><div class="hb-head"><span class="hb-label">'+r.label+'</span><span class="hb-val">'+r.valueText+'</span></div><div class="hb-track"><div class="hb-fill" style="--w:'+w+'%;background:'+(r.color||'linear-gradient(90deg,#0EA5E9,#22D3EE)')+'"></div></div>'+(r.sub?'<div class="hb-sub">'+r.sub+'</div>':'')+'</div>';
+    return '<div class="hbar"><div class="hb-head"><span class="hb-label">'+r.label+'</span><span class="hb-val">'+r.valueText+'</span></div><div class="hb-track"><div class="hb-fill" style="--w:'+w+'%;background:'+(r.color||'linear-gradient(90deg,#C9A45C,#E7C98B)')+'"></div></div>'+(r.sub?'<div class="hb-sub">'+r.sub+'</div>':'')+'</div>';
   }).join('')+'</div>';
 }
 function donut(rows,opt){
@@ -648,7 +679,7 @@ function donut(rows,opt){
     off+=dash;
   });
   const center=opt.center||'';
-  return '<div class="donut-wrap"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+segs+'<text x="'+size/2+'" y="'+(size/2-2)+'" text-anchor="middle" fill="#EDF3FC" font-size="20" font-weight="700" font-family="var(--mono)">'+center+'</text><text x="'+size/2+'" y="'+(size/2+18)+'" text-anchor="middle" fill="#5E6E8C" font-size="10">'+(opt.sub||'')+'</text></svg><div class="donut-legend">'+rows.map(s=>'<div class="row"><span class="nm"><i style="background:'+s.c+'"></i>'+esc(s.k)+'</span><span class="vl">'+s.v.toLocaleString()+'</span></div>').join('')+'</div></div>';
+  return '<div class="donut-wrap"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+segs+'<text x="'+size/2+'" y="'+(size/2-2)+'" text-anchor="middle" fill="#F1ECE0" font-size="20" font-weight="700" font-family="var(--mono)">'+center+'</text><text x="'+size/2+'" y="'+(size/2+18)+'" text-anchor="middle" fill="#7C7768" font-size="10">'+(opt.sub||'')+'</text></svg><div class="donut-legend">'+rows.map(s=>'<div class="row"><span class="nm"><i style="background:'+s.c+'"></i>'+esc(s.k)+'</span><span class="vl">'+s.v.toLocaleString()+'</span></div>').join('')+'</div></div>';
 }
 function vbars(rows,opt){
   opt=opt||{};
@@ -656,21 +687,21 @@ function vbars(rows,opt){
   const max=opt.max||Math.max.apply(null,rows.map(r=>r.v))*1.12;
   const iw=W-padL-padR, ih=H-padT-padB, step=iw/rows.length, bw=Math.min(58,step*0.52);
   let out='<svg viewBox="0 0 '+W+' '+H+'" role="img">';
-  for(let g=0;g<=4;g++){const y=padT+ih-(ih*g/4);out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="rgba(148,178,222,.1)" stroke-width="1"/><text x="'+(padL-8)+'" y="'+(y+3.5)+'" text-anchor="end" fill="#5E6E8C" font-size="10" font-family="var(--mono)">'+Math.round(max*g/4)+'</text>';}
+  for(let g=0;g<=4;g++){const y=padT+ih-(ih*g/4);out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="rgba(255,255,255,.1)" stroke-width="1"/><text x="'+(padL-8)+'" y="'+(y+3.5)+'" text-anchor="end" fill="#7C7768" font-size="10" font-family="var(--mono)">'+Math.round(max*g/4)+'</text>';}
   rows.forEach((r,i)=>{
     const h=Math.max(2,r.v/max*ih), x=padL+step*i+(step-bw)/2, y=padT+ih-h;
     out+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="6" fill="'+r.c+'"><title>'+esc(r.k)+'</title></rect>';
-    out+='<text class="bv" x="'+(x+bw/2)+'" y="'+(y-8)+'" text-anchor="middle" fill="#EDF3FC" font-family="var(--mono)" font-size="11">'+esc(r.vt)+'</text>';
+    out+='<text class="bv" x="'+(x+bw/2)+'" y="'+(y-8)+'" text-anchor="middle" fill="#F1ECE0" font-family="var(--mono)" font-size="11">'+esc(r.vt)+'</text>';
     const lines=String(r.k).split('|');
-    lines.forEach((ln,li)=>{out+='<text class="bl" x="'+(x+bw/2)+'" y="'+(padT+ih+18+li*14)+'" text-anchor="middle" fill="'+(r.kc||'#96A8C4')+'" font-size="10.5">'+esc(ln)+'</text>';});
+    lines.forEach((ln,li)=>{out+='<text class="bl" x="'+(x+bw/2)+'" y="'+(padT+ih+18+li*14)+'" text-anchor="middle" fill="'+(r.kc||'#B3AC9C')+'" font-size="10.5">'+esc(ln)+'</text>';});
   });
-  if(opt.threshold){const y=padT+ih-(opt.threshold/max*ih);out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#F59E0B" stroke-width="1.4" stroke-dasharray="6 5"/><text x="'+(W-padR)+'" y="'+(y-7)+'" text-anchor="end" fill="#F59E0B" font-size="10.5" font-family="var(--mono)">'+opt.threshold+'%</text>';}
+  if(opt.threshold){const y=padT+ih-(opt.threshold/max*ih);out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-padR)+'" y2="'+y+'" stroke="#F5C36B" stroke-width="1.4" stroke-dasharray="6 5"/><text x="'+(W-padR)+'" y="'+(y-7)+'" text-anchor="end" fill="#F5C36B" font-size="10.5" font-family="var(--mono)">'+opt.threshold+'%</text>';}
   out+='</svg>';
   return out;
 }
 function ring(pct,color,label,val){
   const r=52,c=2*Math.PI*r,off=c*(1-pct/100);
-  return '<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="rgba(148,178,222,.14)" stroke-width="11"/><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 6px '+color+')"/><text x="75" y="80" text-anchor="middle" fill="#EDF3FC" font-size="24" font-weight="700" font-family="var(--mono)">'+val+'</text><text x="75" y="100" text-anchor="middle" fill="#5E6E8C" font-size="10">'+label+'</text></svg>';
+  return '<svg width="150" height="150" viewBox="0 0 150 150"><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="11"/><circle cx="75" cy="75" r="'+r+'" fill="none" stroke="'+color+'" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 75 75)" style="filter:drop-shadow(0 0 6px '+color+')"/><text x="75" y="80" text-anchor="middle" fill="#F1ECE0" font-size="24" font-weight="700" font-family="var(--mono)">'+val+'</text><text x="75" y="100" text-anchor="middle" fill="#7C7768" font-size="10">'+label+'</text></svg>';
 }
 
 /* ---------------- render: hero KPIs ---------------- */
@@ -679,8 +710,8 @@ $('#kpiRow').innerHTML=KPI.map(k=>'<div class="kpi" style="--c:'+k.c+'"><div cla
 /* ---------------- render: overview ---------------- */
 const PILLARS=[
   {c:'#FB7185', i:'eye', t:'问题：Agent 写生产数据，凭什么信？', li:['LLM 会编造：<b>不能信 Planner 的自述</b>','工具直连：<b>越权写、绕过审批</b>','超时/崩溃：<b>重复退款、脏状态</b>','改 Prompt / 策略：<b>没人知道变好还是变坏</b>','出事后：<b>没有可复现证据链</b>']},
-  {c:'#22D3EE', i:'shield', t:'方案：把写操作装进受控运行时', li:['<b>显式状态机</b>：非法迁移一律拒绝','<b>确定性策略 + 审批契约</b>：写操作必须过闸','<b>幂等账本 + OUTCOME_UNKNOWN 对账</b>：不重复写','<b>独立 Verifier</b>：直接读账本验收终态','<b>EvalOps 门禁</b>：数据集版本化、回归拦截、失败回流','<b>Checkpoint + 审计链</b>：崩溃恢复、可追溯']},
-  {c:'#34D399', i:'check', t:'结果：可复现、可验证的证据', li:['<b>97 passed / 1 skipped</b>，覆盖率 <b>77.86%</b>','<b>4 条演示路径</b>全部按预期','<b>EvalOps 多套门禁</b>：6/6、12/12、5/6 拦截、0/6 拦截','<b>本地 OpenAI 兼容 HTTP</b>：6/6 通过','<b>CI 3 个 job</b> 全绿 · GitHub Pages 在线大屏']}
+  {c:'#E7C98B', i:'shield', t:'方案：把写操作装进受控运行时', li:['<b>显式状态机</b>：非法迁移一律拒绝','<b>确定性策略 + 审批契约</b>：写操作必须过闸','<b>幂等账本 + OUTCOME_UNKNOWN 对账</b>：不重复写','<b>独立 Verifier</b>：直接读账本验收终态','<b>EvalOps 门禁</b>：数据集版本化、回归拦截、失败回流','<b>Checkpoint + 审计链</b>：崩溃恢复、可追溯']},
+  {c:'#4ADE80', i:'check', t:'结果：可复现、可验证的证据', li:['<b>97 passed / 1 skipped</b>，覆盖率 <b>77.86%</b>','<b>4 条演示路径</b>全部按预期','<b>EvalOps 多套门禁</b>：6/6、12/12、5/6 拦截、0/6 拦截','<b>本地 OpenAI 兼容 HTTP</b>：6/6 通过','<b>CI 3 个 job</b> 全绿 · GitHub Pages 在线大屏']}
 ];
 $('#pillars').innerHTML=PILLARS.map(p=>'<div class="pillar" style="--c:'+p.c+'"><div class="ph"><div class="ico" style="background:'+p.c+'1c;color:'+p.c+'"><svg><use href="#i-'+p.i+'"/></svg></div><div class="t">'+p.t+'</div></div><ul>'+p.li.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('');
 
@@ -699,46 +730,46 @@ $('#locBars').innerHTML=hbars(PKGS.map(p=>({label:'<span class="k">'+p.k+'</span
 
 $('#codeDonut').innerHTML=donut(CODE_COMPOSITION.map(x=>({k:x.k,v:x.v,c:x.c})),{size:190,thick:24,center:'12,321',sub:'总代码行数'});
 
-$('#moduleTable').innerHTML='<thead><tr><th>模块</th><th style="text-align:right">行数</th><th style="text-align:right">覆盖率</th><th>职责</th><th>关键文件</th></tr></thead><tbody>'+PKGS.map(p=>'<tr><td><span class="mono" style="color:'+p.color+'">'+p.k+'</span></td><td class="num">'+p.loc.toLocaleString()+'</td><td class="num" style="color:'+(p.cov>=90?'#6EE7B7':p.cov>=75?'#67E8F9':'#FB7185')+'">'+p.cov.toFixed(1)+'%</td><td class="muted">'+p.role+'</td><td class="mono muted" style="font-size:11px">'+p.filesList+'</td></tr>').join('')+'</tbody>';
+$('#moduleTable').innerHTML='<thead><tr><th>模块</th><th style="text-align:right">行数</th><th style="text-align:right">覆盖率</th><th>职责</th><th>关键文件</th></tr></thead><tbody>'+PKGS.map(p=>'<tr><td><span class="mono" style="color:'+p.color+'">'+p.k+'</span></td><td class="num">'+p.loc.toLocaleString()+'</td><td class="num" style="color:'+(p.cov>=90?'#86EFAC':p.cov>=75?'#F6E8C6':'#FB7185')+'">'+p.cov.toFixed(1)+'%</td><td class="muted">'+p.role+'</td><td class="mono muted" style="font-size:11px">'+p.filesList+'</td></tr>').join('')+'</tbody>';
 
 /* ---------------- render: coverage ---------------- */
-$('#covBars').innerHTML=hbars(PKGS.slice().sort((a,b)=>b.cov-a.cov).map(p=>({label:'<span class="k">'+p.k+'</span>',value:p.cov,valueText:p.cov.toFixed(1)+'%',color:p.cov>=90?'#34D399':p.cov>=75?'#22D3EE':'#FB7185',sub:p.k==='cli'?'demo / e2e 走子进程，父进程覆盖率统计不到子进程分支':''})),{max:100});
-$('#covRing').innerHTML=ring(77.86,'#818CF8','lines 2,782 / 3,573','77.9%');
+$('#covBars').innerHTML=hbars(PKGS.slice().sort((a,b)=>b.cov-a.cov).map(p=>({label:'<span class="k">'+p.k+'</span>',value:p.cov,valueText:p.cov.toFixed(1)+'%',color:p.cov>=90?'#4ADE80':p.cov>=75?'#E7C98B':'#FB7185',sub:p.k==='cli'?'demo / e2e 走子进程，父进程覆盖率统计不到子进程分支':''})),{max:100});
+$('#covRing').innerHTML=ring(77.86,'#A5B4FC','lines 2,782 / 3,573','77.9%');
 
 /* ---------------- render: sequence diagram ---------------- */
 (function(){
   const lanes=SEQ.lanes, msgs=SEQ.msgs;
   const W=1400, top=74, step=40, H=top+msgs.length*step+30;
   let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="一次退款请求的完整时序">';
-  s+='<defs><marker id="sq-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7B8CA8"/></marker></defs>';
+  s+='<defs><marker id="sq-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9A907A"/></marker></defs>';
   lanes.forEach(l=>{
-    s+='<rect x="'+(l.x-76)+'" y="14" width="152" height="38" rx="10" fill="rgba(13,21,38,.9)" stroke="'+l.c+'44"/>';
+    s+='<rect x="'+(l.x-76)+'" y="14" width="152" height="38" rx="10" fill="rgba(14,17,26,.9)" stroke="'+l.c+'44"/>';
     s+='<text x="'+l.x+'" y="38" text-anchor="middle" fill="'+l.c+'" font-size="12.5" font-weight="700">'+esc(l.n)+'</text>';
-    s+='<line x1="'+l.x+'" y1="54" x2="'+l.x+'" y2="'+(H-12)+'" stroke="rgba(148,178,222,.16)" stroke-width="1.2" stroke-dasharray="4 5"/>';
+    s+='<line x1="'+l.x+'" y1="54" x2="'+l.x+'" y2="'+(H-12)+'" stroke="rgba(255,255,255,.16)" stroke-width="1.2" stroke-dasharray="4 5"/>';
   });
   msgs.forEach((m,i)=>{
     const y=top+i*step;
     if(m.a===m.b){
       const x=lanes[m.a].x;
       s+='<path d="M'+(x+8)+' '+(y-6)+' h44 v18 h-44" fill="none" stroke="'+m.c+'" stroke-width="1.6" marker-end="url(#sq-arr)"/>';
-      s+='<text x="'+(x+62)+'" y="'+(y+6)+'" fill="#A9BAD6" font-size="11">'+esc(m.t)+'</text>';
-      s+='<circle cx="'+(x-16)+'" cy="'+y+'" r="9" fill="rgba(13,21,38,.95)" stroke="'+m.c+'88"/><text x="'+(x-16)+'" y="'+(y+3.5)+'" text-anchor="middle" fill="'+m.c+'" font-size="9.5" font-family="var(--mono)">'+(i+1)+'</text>';
+      s+='<text x="'+(x+62)+'" y="'+(y+6)+'" fill="#CFC7B6" font-size="11">'+esc(m.t)+'</text>';
+      s+='<circle cx="'+(x-16)+'" cy="'+y+'" r="9" fill="rgba(14,17,26,.95)" stroke="'+m.c+'88"/><text x="'+(x-16)+'" y="'+(y+3.5)+'" text-anchor="middle" fill="'+m.c+'" font-size="9.5" font-family="var(--mono)">'+(i+1)+'</text>';
       return;
     }
     const x1=lanes[m.a].x, x2=lanes[m.b].x, dir=x2>x1?1:-1;
     const sx=x1+dir*8, ex=x2-dir*10;
     s+='<line x1="'+sx+'" y1="'+y+'" x2="'+ex+'" y2="'+y+'" stroke="'+m.c+'" stroke-width="1.6" marker-end="url(#sq-arr)"/>';
     const mid=(x1+x2)/2;
-    s+='<rect x="'+(mid-Math.min(240,m.t.length*5.4))+'" y="'+(y-19)+'" width="'+(Math.min(480,m.t.length*10.8))+'" height="15" rx="4" fill="rgba(4,7,14,.86)"/>';
-    s+='<text x="'+mid+'" y="'+(y-8)+'" text-anchor="middle" fill="#A9BAD6" font-size="11">'+esc(m.t)+'</text>';
-    s+='<circle cx="'+(x1+dir*22)+'" cy="'+y+'" r="9" fill="rgba(13,21,38,.95)" stroke="'+m.c+'88"/><text x="'+(x1+dir*22)+'" y="'+(y+3.5)+'" text-anchor="middle" fill="'+m.c+'" font-size="9.5" font-family="var(--mono)">'+(i+1)+'</text>';
+    s+='<rect x="'+(mid-Math.min(240,m.t.length*5.4))+'" y="'+(y-19)+'" width="'+(Math.min(480,m.t.length*10.8))+'" height="15" rx="4" fill="rgba(5,7,13,.86)"/>';
+    s+='<text x="'+mid+'" y="'+(y-8)+'" text-anchor="middle" fill="#CFC7B6" font-size="11">'+esc(m.t)+'</text>';
+    s+='<circle cx="'+(x1+dir*22)+'" cy="'+y+'" r="9" fill="rgba(14,17,26,.95)" stroke="'+m.c+'88"/><text x="'+(x1+dir*22)+'" y="'+(y+3.5)+'" text-anchor="middle" fill="'+m.c+'" font-size="9.5" font-family="var(--mono)">'+(i+1)+'</text>';
   });
   s+='</svg>';
   $('#seqWrap').innerHTML=s;
 })();
 
 /* ---------------- render: mechanisms ---------------- */
-$('#smBars').innerHTML=hbars(STATE_OUT.map(s=>({label:'<span class="k">'+s.s+'</span>',value:s.n,valueText:s.n+(s.n?' 条出边':' 终态'),color:s.n===0?'#3A4A6C':'linear-gradient(90deg,#0EA5E9,#22D3EE)',sub:'→ '+s.to})),{max:5});
+$('#smBars').innerHTML=hbars(STATE_OUT.map(s=>({label:'<span class="k">'+s.s+'</span>',value:s.n,valueText:s.n+(s.n?' 条出边':' 终态'),color:s.n===0?'#4A4030':'linear-gradient(90deg,#C9A45C,#E7C98B)',sub:'→ '+s.to})),{max:5});
 
 $('#approvalTable').innerHTML='<thead><tr><th>绑定字段</th><th>演示值</th><th>含义</th></tr></thead><tbody>'+APPROVAL_FIELDS.map(f=>'<tr><td class="mono" style="color:var(--cyan2)">'+f[0]+'</td><td class="mono muted" style="font-size:11.5px;word-break:break-all">'+f[1]+'</td><td class="muted">'+f[2]+'</td></tr>').join('')+'</tbody>';
 
@@ -750,21 +781,21 @@ $('#policyTable').innerHTML='<thead><tr><th>规则</th><th>工具</th><th>效果
 (function(){
   const W=520,H=140;
   const blocks=[
-    {x:14,label:'record #1',sub:'prev = 0…0',c:'#22D3EE'},
-    {x:186,label:'record #2',sub:'prev = H(#1)',c:'#34D399'},
-    {x:358,label:'record #3',sub:'prev = H(#2)',c:'#818CF8'}
+    {x:14,label:'record #1',sub:'prev = 0…0',c:'#E7C98B'},
+    {x:186,label:'record #2',sub:'prev = H(#1)',c:'#4ADE80'},
+    {x:358,label:'record #3',sub:'prev = H(#2)',c:'#A5B4FC'}
   ];
   let s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">';
   blocks.forEach((b,i)=>{
-    s+='<rect x="'+b.x+'" y="22" width="146" height="58" rx="10" fill="#0A1220" stroke="'+b.c+'66"/>';
-    s+='<text x="'+(b.x+12)+'" y="44" fill="#EDF3FC" font-size="11" font-weight="700">'+b.label+'</text>';
-    s+='<text x="'+(b.x+12)+'" y="62" fill="#5E6E8C" font-size="9.5" font-family="var(--mono)">'+b.sub+'</text>';
+    s+='<rect x="'+b.x+'" y="22" width="146" height="58" rx="10" fill="#0B0E17" stroke="'+b.c+'66"/>';
+    s+='<text x="'+(b.x+12)+'" y="44" fill="#F1ECE0" font-size="11" font-weight="700">'+b.label+'</text>';
+    s+='<text x="'+(b.x+12)+'" y="62" fill="#7C7768" font-size="9.5" font-family="var(--mono)">'+b.sub+'</text>';
     s+='<text x="'+(b.x+12)+'" y="74" fill="'+b.c+'" font-size="9" font-family="var(--mono)">entry_hash = SHA256(prev + payload)</text>';
-    if(i<blocks.length-1) s+='<path d="M'+(b.x+146)+' 51 h24" stroke="#7B8CA8" stroke-width="1.6" marker-end="url(#chain-arr)"/>';
+    if(i<blocks.length-1) s+='<path d="M'+(b.x+146)+' 51 h24" stroke="#9A907A" stroke-width="1.6" marker-end="url(#chain-arr)"/>';
   });
   s+='<rect x="14" y="100" width="490" height="28" rx="8" fill="rgba(251,113,133,.07)" stroke="rgba(251,113,133,.35)" stroke-dasharray="5 4"/>';
-  s+='<text x="26" y="118" fill="#FECDD3" font-size="10.5" font-family="var(--mono)">audit_chain_anchors: { anchor_count: 3, head_hash: H(#3) }</text>';
-  s+='<defs><marker id="chain-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7B8CA8"/></marker></defs>';
+  s+='<text x="26" y="118" fill="#FFD7DD" font-size="10.5" font-family="var(--mono)">audit_chain_anchors: { anchor_count: 3, head_hash: H(#3) }</text>';
+  s+='<defs><marker id="chain-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9A907A"/></marker></defs>';
   s+='</svg>';
   $('#chainSvg').innerHTML=s;
 })();
@@ -779,13 +810,13 @@ $('#pathCards').innerHTML=PATHS.map(p=>{
   return '<div class="path-card" style="--c:'+p.color+'"><div class="accent"></div><div class="pt"><div><div class="name">'+p.name+'</div><div class="run">'+p.run+'</div></div><span class="badge '+p.badge+'">'+p.state+'</span></div><div class="metrics">'+kv+'</div><div class="callout" style="--c:'+p.color+'">'+p.kp[0]+'：<span class="mono">'+p.kp[1]+'</span></div></div>';
 }).join('');
 $('#pathTokens').innerHTML=hbars([PATHS[0],PATHS[1],PATHS[2]].map(p=>({label:p.name,value:p.tokens,valueText:p.tokens.toLocaleString()+' tokens',color:p.color,sub:'steps '+p.steps+' · latency '+p.latency+' ms'})),{max:1800});
-$('#pathSide').innerHTML=hbars(PATHS.map(p=>({label:p.name,value:p.se,valueText:p.se+' 条',color:p.se===0?'#FB7185':'#34D399',sub:p.se===0?'拒绝即止：写尝试 0、工单保持 OPEN':'副作用与预期一致'})),{max:1.4});
+$('#pathSide').innerHTML=hbars(PATHS.map(p=>({label:p.name,value:p.se,valueText:p.se+' 条',color:p.se===0?'#FB7185':'#4ADE80',sub:p.se===0?'拒绝即止：写尝试 0、工单保持 OPEN':'副作用与预期一致'})),{max:1.4});
 
 /* ---------------- render: evals ---------------- */
 (function(){
-  const passRows=EVALS.map(e=>({k:e.name+'|'+e.pass+'/'+e.total, v:e.pass/e.total*100, vt:e.pass+'/'+e.total, c:e.gate?'#34D399':'#FB7185', kc:e.gate?'#96A8C4':'#FB7185'}));
+  const passRows=EVALS.map(e=>({k:e.name+'|'+e.pass+'/'+e.total, v:e.pass/e.total*100, vt:e.pass+'/'+e.total, c:e.gate?'#4ADE80':'#FB7185', kc:e.gate?'#B3AC9C':'#FB7185'}));
   $('#evalPassBars').innerHTML=vbars(passRows,{max:100,h:290,});
-  const p95Rows=EVALS.map(e=>({k:e.name+'|'+e.ver, v:e.p95, vt:e.p95.toFixed(0)+' ms', c:e.kind==='openai'?'#818CF8':e.kind==='bad'?'#FB7185':'#22D3EE', kc:e.gate?'#96A8C4':'#FB7185'}));
+  const p95Rows=EVALS.map(e=>({k:e.name+'|'+e.ver, v:e.p95, vt:e.p95.toFixed(0)+' ms', c:e.kind==='openai'?'#A5B4FC':e.kind==='bad'?'#FB7185':'#E7C98B', kc:e.gate?'#B3AC9C':'#FB7185'}));
   $('#evalP95Bars').innerHTML=vbars(p95Rows,{h:290,});
 })();
 $('#gateTable').innerHTML='<thead><tr><th>字段</th><th>值</th><th>说明</th></tr></thead><tbody>'+GATE.map(g=>'<tr><td class="mono" style="color:var(--cyan2)">'+g[0]+'</td><td class="mono">'+g[1]+'</td><td class="muted">'+g[2]+'</td></tr>').join('')+'</tbody>';
@@ -862,6 +893,22 @@ const SECS=['overview','scale','coverage','journey','mechanisms','paths','evals'
 const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$$('#navLinks a').forEach(a=>a.classList.toggle('active',a.dataset.t===e.target.id));}}),{rootMargin:'-45% 0px -50% 0px'});
 SECS.forEach(id=>{const el=document.getElementById(id);if(el)so.observe(el);});
 })();
+</script>
+
+<canvas id="goldDust" aria-hidden="true"></canvas>
+<script>
+(function(){try{
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cv=document.getElementById('goldDust'); if(!cv) return;
+var ctx=cv.getContext('2d'),W,H,ps=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+size(); addEventListener('resize',size);
+var N=Math.min(44,Math.floor(innerWidth/32));
+for(var i=0;i<N;i++){ps.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.3,vy:-(Math.random()*.18+.05),vx:(Math.random()-.5)*.12,a:Math.random()*.5+.15,tw:Math.random()*6.28});}
+cv.style.position='fixed';cv.style.inset='0';cv.style.zIndex='1';cv.style.pointerEvents='none';
+function draw(){ctx.clearRect(0,0,W,H);for(var i=0;i<ps.length;i++){var p=ps[i];p.x+=p.vx;p.y+=p.vy;p.tw+=.02;if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;var alpha=p.a*(.6+.4*Math.sin(p.tw));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fillStyle='rgba(233,207,158,'+alpha.toFixed(3)+')';ctx.fill();}requestAnimationFrame(draw);}
+if(reduce){for(var i=0;i<ps.length;i++){ctx.beginPath();ctx.arc(ps[i].x,ps[i].y,ps[i].r,0,6.283);ctx.fillStyle='rgba(233,207,158,.2)';ctx.fill();}}else{draw();}
+}catch(e){}})();
 </script>
 </body>
 </html>
