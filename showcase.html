@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>agent-runtime-eval · 可信 Agent 运行时指挥中心</title>
+<style>
+:root{
+  --bg:#04070E; --bg2:#070C17; --panel:rgba(13,21,38,.72); --panel2:rgba(17,28,50,.72); --panel3:#0A1120;
+  --line:rgba(148,178,222,.14); --line2:rgba(148,178,222,.26);
+  --cyan:#22D3EE; --cyan2:#67E8F9; --green:#34D399; --green2:#6EE7B7; --amber:#F59E0B; --rose:#FB7185; --violet:#818CF8; --blue:#60A5FA;
+  --text:#EDF3FC; --muted:#96A8C4; --dim:#5E6E8C;
+  --mono:"SFMono-Regular","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.65;overflow-x:hidden;position:relative;min-height:100vh}
+::selection{background:rgba(34,211,238,.3);color:#fff}
+::-webkit-scrollbar{width:11px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:linear-gradient(#1E2A44,#2A3A5C);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(#22D3EE,#34D399)}
+
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;filter:blur(96px)}
+.aurora b{position:absolute;border-radius:50%;opacity:.5;mix-blend-mode:screen}
+.aurora .b1{width:58vw;height:58vw;left:-14vw;top:-20vw;background:radial-gradient(circle,#0E7490,transparent 64%);animation:drift1 28s ease-in-out infinite}
+.aurora .b2{width:48vw;height:48vw;right:-12vw;top:8vh;background:radial-gradient(circle,#4338CA,transparent 64%);animation:drift2 34s ease-in-out infinite}
+.aurora .b3{width:44vw;height:44vw;left:30vw;bottom:-24vh;background:radial-gradient(circle,#065F46,transparent 64%);animation:drift3 40s ease-in-out infinite}
+.aurora .b4{width:30vw;height:30vw;left:8vw;top:42vh;background:radial-gradient(circle,#7C3AED,transparent 66%);opacity:.34;animation:drift4 36s ease-in-out infinite}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(9vw,7vh) scale(1.16)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-8vw,10vh) scale(1.1)}}
+@keyframes drift3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(6vw,-8vh) scale(1.2)}}
+@keyframes drift4{0%,100%{transform:translate(0,0)}50%{transform:translate(-5vw,5vh)}}
+#particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;background-image:linear-gradient(rgba(148,178,222,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(148,178,222,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse 90% 68% at 50% -5%,#000 0%,transparent 100%)}
+.noise{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.035;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.cursor-glow{position:fixed;width:560px;height:560px;border-radius:50%;z-index:1;pointer-events:none;background:radial-gradient(circle,rgba(34,211,238,.07),transparent 60%);transform:translate(-50%,-50%);transition:opacity .3s}
+
+.scrollbar{position:fixed;top:0;left:0;height:2px;z-index:100;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--green));box-shadow:0 0 14px rgba(34,211,238,.7)}
+.to-top{position:fixed;right:26px;bottom:26px;z-index:70;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(16,26,46,.8);border:1px solid var(--line2);backdrop-filter:blur(10px);color:var(--text);cursor:pointer;opacity:0;pointer-events:none;transition:.25s;transform:translateY(10px)}
+.to-top.show{opacity:1;pointer-events:auto;transform:none}
+.to-top:hover{color:var(--cyan);border-color:var(--cyan)}
+.to-top svg{width:18px;height:18px}
+
+.wrap{position:relative;z-index:2;max-width:1340px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)} .dim{color:var(--dim)}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;height:66px;backdrop-filter:blur(20px) saturate(160%);background:rgba(4,7,14,.55);border-bottom:1px solid var(--line);transition:.25s}
+.nav.scrolled{background:rgba(4,7,14,.86);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.nav-inner{max-width:1340px;margin:0 auto;height:100%;padding:0 28px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px;font-size:15px;cursor:pointer}
+.brand .mark{width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#0E7490,#22D3EE);box-shadow:0 0 28px rgba(34,211,238,.5);position:relative}
+.brand .mark svg{width:20px;height:20px;color:#04222E}
+.brand .sub{display:block;font-size:9.5px;color:var(--muted);font-weight:600;letter-spacing:1.7px}
+.nav-links{display:flex;align-items:center;gap:2px;margin-left:10px}
+.nav-links a{padding:8px 13px;border-radius:10px;font-size:13.5px;color:var(--muted);transition:.18s;position:relative}
+.nav-links a:hover{color:var(--text);background:rgba(34,211,238,.07)}
+.nav-links a.active{color:var(--cyan2)}
+.nav-links a.active::after{content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 8px rgba(34,211,238,.6)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,17,32,.6)}
+.pill.green{color:var(--green2);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.08)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 17px;border-radius:11px;font-weight:600;font-size:14px;transition:.2s;border:1px solid transparent;cursor:pointer}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:linear-gradient(135deg,#0EA5E9,#22D3EE);color:#04222E;box-shadow:0 6px 24px rgba(34,211,238,.32)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(34,211,238,.5)}
+.btn-ghost{border-color:var(--line2);color:var(--text);background:rgba(16,26,46,.5)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+
+section{scroll-margin-top:80px;padding:96px 0 12px}
+.sec-head{max-width:840px;margin-bottom:40px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--cyan)}
+.eyebrow .n{font-family:var(--mono);color:var(--dim);letter-spacing:0;font-size:11px}
+.eyebrow::before{content:"";width:22px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
+.h2{font-size:clamp(30px,3.8vw,46px);font-weight:800;letter-spacing:-1.2px;margin:14px 0 10px;line-height:1.12}
+.h2 .grad{background:linear-gradient(92deg,var(--cyan),var(--blue),var(--violet),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--muted);font-size:15.5px;line-height:1.8}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+.hero{padding:158px 0 40px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:52px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,66px);font-weight:800;line-height:1.08;letter-spacing:-2px}
+.hero h1 .grad{background:linear-gradient(100deg,var(--cyan),#60A5FA,var(--violet),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(96,165,250,.25))}
+.hero .lead{margin:24px 0 30px;font-size:16.5px;max-width:560px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap}
+.tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:34px}
+.tag{font-size:12px;padding:7px 14px;border-radius:9px;background:rgba(16,26,46,.55);border:1px solid var(--line);color:var(--muted);backdrop-filter:blur(8px);transition:.2s}
+.tag:hover{border-color:var(--line2);transform:translateY(-1px)}
+.tag b{color:var(--text);font-family:var(--mono);font-weight:600}
+.tag.cyan b{color:var(--cyan2)} .tag.green b{color:var(--green2)}
+.scroll-hint{display:flex;align-items:center;gap:9px;margin-top:52px;color:var(--dim);font-size:12px;letter-spacing:1px}
+.scroll-hint .line{width:1px;height:34px;background:linear-gradient(180deg,var(--cyan),transparent);position:relative;overflow:hidden}
+.scroll-hint .line::after{content:"";position:absolute;top:-6px;left:0;width:1px;height:12px;background:var(--cyan);animation:scrollDrop 1.8s ease-in-out infinite}
+@keyframes scrollDrop{0%{transform:translateY(-12px)}100%{transform:translateY(40px)}}
+
+.pulse{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:24px;position:relative;overflow:hidden;backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+.pulse::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 250px at 30% 0%,rgba(34,211,238,.12),transparent 60%);pointer-events:none}
+.pulse .cap{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;position:relative}
+.pulse .cap .t{font-size:11px;letter-spacing:2.4px;color:var(--muted);font-weight:700}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;color:var(--green);font-weight:700;letter-spacing:1.2px}
+.live .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 9px var(--green);animation:pulse 1.6s infinite}
+.pulse svg{width:100%;height:auto;display:block;position:relative}
+
+.kpi-band{position:relative;margin-top:20px;padding:34px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(13,21,38,.5),transparent)}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;position:relative;overflow:hidden;backdrop-filter:blur(16px);transition:.28s var(--ease)}
+.kpi:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 20px 48px rgba(0,0,0,.42)}
+.kpi .glow{position:absolute;right:-46px;top:-46px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.13;transition:.45s}
+.kpi:hover .glow{opacity:.3;transform:scale(1.25)}
+.kpi .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.kpi .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;position:relative}
+.kpi .ico svg{width:22px;height:22px;position:relative}
+.kpi .idx{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.kpi .num{font-family:var(--mono);font-size:34px;font-weight:700;letter-spacing:-1.5px;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .num small{font-size:16px;color:var(--muted);font-weight:600;letter-spacing:0}
+.kpi .lbl{font-size:12.5px;color:var(--muted);margin-top:11px;line-height:1.55}
+.kpi .lbl b{color:var(--text);font-weight:600}
+
+.arch-canvas{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.arch-canvas::before{content:"";position:absolute;inset:0;background:radial-gradient(720px 380px at 70% 0%,rgba(129,140,248,.09),transparent 60%);pointer-events:none}
+.arch-svg{width:100%;height:auto;display:block;position:relative}
+.node{cursor:pointer}
+.node rect{transition:.24s}
+.node:hover rect{stroke:var(--c);stroke-width:1.9;filter:drop-shadow(0 0 12px var(--c))}
+.node:hover .nglow{opacity:.55}
+.node text{pointer-events:none}
+.legend{display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:24px;height:3px;border-radius:2px;display:inline-block}
+.arch-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;align-items:center}
+
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,94vw);z-index:90;background:linear-gradient(180deg,rgba(18,28,50,.96),rgba(8,14,28,.98));border-left:1px solid var(--line2);transform:translateX(106%);transition:.38s var(--ease);padding:32px;overflow-y:auto;backdrop-filter:blur(20px)}
+.drawer.open{transform:none}
+.drawer-bg{position:fixed;inset:0;z-index:89;background:rgba(2,5,10,.6);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.3s}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer .close{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;transition:.2s;cursor:pointer}
+.drawer .close:hover{color:var(--rose);border-color:var(--rose)}
+.drawer .role{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:700;text-transform:uppercase;margin-top:8px}
+.drawer h3{font-size:21px;margin:12px 0 12px;line-height:1.3}
+.drawer .kv{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.65}
+.drawer .block{margin-bottom:18px}
+.drawer .block .h{font-size:10.5px;color:var(--dim);letter-spacing:1.2px;margin-bottom:7px;text-transform:uppercase}
+.drawer .block .v{font-size:13.5px;color:var(--text);line-height:1.65}
+.drawer .code{font-family:var(--mono);font-size:12px;background:var(--panel3);border:1px solid var(--line);border-radius:9px;padding:10px 13px;color:var(--cyan2);line-height:1.7}
+
+.scen{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 18px}
+.scen button{padding:10px 17px;border-radius:12px;border:1px solid var(--line);font-size:13px;color:var(--muted);transition:.2s;display:flex;align-items:center;gap:9px;cursor:pointer;background:rgba(16,26,46,.4)}
+.scen button .sd{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.scen button:hover{border-color:var(--line2);color:var(--text);transform:translateY(-1px)}
+.scen button.on{border-color:var(--cyan);color:var(--text);background:rgba(34,211,238,.09);box-shadow:0 0 22px rgba(34,211,238,.14)}
+.sm-wrap{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.sm-svg{width:100%;height:auto}
+.sm-note{margin-top:20px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px}
+.sm-note .card{background:var(--panel3);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-size:13px;transition:.22s}
+.sm-note .card:hover{border-color:var(--line2);transform:translateY(-2px)}
+.sm-note .card .t{font-weight:700;margin-bottom:7px;display:flex;align-items:center;gap:9px}
+.sm-note .card .d{color:var(--muted);font-size:12.5px;line-height:1.65}
+
+.tabs{display:flex;gap:10px;margin:26px 0 0;flex-wrap:wrap}
+.tab{padding:12px 19px;border-radius:12px;border:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:10px;transition:.2s;background:rgba(16,26,46,.4);cursor:pointer}
+.tab .t-dot{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.tab:hover{border-color:var(--line2);color:var(--text);transform:translateY(-1px)}
+.tab.on{border-color:var(--cyan);color:var(--text);background:rgba(34,211,238,.09);box-shadow:0 0 22px rgba(34,211,238,.13)}
+.path-panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px;margin-top:16px;display:none;animation:fade .4s var(--ease);backdrop-filter:blur(18px);box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.path-panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.path-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.path-title{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.run-id{font-family:var(--mono);font-size:12.5px;color:var(--muted);background:var(--panel3);border:1px solid var(--line);padding:8px 13px;border-radius:9px;display:inline-flex;align-items:center;gap:10px;margin-top:12px}
+.run-id svg{width:15px;height:15px;color:var(--cyan)}
+.state-badge{font-family:var(--mono);font-size:12px;font-weight:700;padding:7px 15px;border-radius:9px;letter-spacing:.6px}
+.sb-ok{color:var(--green2);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.38)}
+.sb-fail{color:var(--rose);background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.38)}
+.sb-warn{color:var(--amber);background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.38)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:26px}
+.kpi{background:var(--panel3);border:1px solid var(--line);border-radius:13px;padding:15px 17px;transition:.2s}
+.kpi:hover{border-color:var(--line2)}
+.kpi .k{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.kpi .v{font-family:var(--mono);font-size:14.5px;font-weight:700;word-break:break-all;color:var(--text);line-height:1.4}
+.timeline{position:relative;margin-top:12px;padding-left:30px}
+.timeline::before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:2px;background:linear-gradient(180deg,var(--cyan),var(--violet),var(--green));opacity:.35}
+.tl-item{position:relative;padding:0 0 22px 10px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-23px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.55)}
+.tl-item.ok::before{border-color:var(--green);box-shadow:0 0 12px rgba(52,211,153,.55)}
+.tl-item.warn::before{border-color:var(--amber);box-shadow:0 0 12px rgba(245,158,11,.55)}
+.tl-item.fail::before{border-color:var(--rose);box-shadow:0 0 12px rgba(251,113,133,.55)}
+.tl-item .tn{font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-item .td{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.6}
+
+.eval-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.eval-card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;backdrop-filter:blur(18px);box-shadow:0 22px 60px rgba(0,0,0,.35);transition:.25s}
+.eval-card:hover{border-color:var(--line2)}
+.eval-card.full{grid-column:1/-1}
+.eval-card h3{font-size:16.5px;font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:10px}
+.eval-card h3 .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.eval-card h3 .ico svg{width:15px;height:15px}
+.eval-card .s{font-size:12.5px;color:var(--muted)}
+table.matrix{width:100%;border-collapse:collapse;margin-top:18px;font-size:13px}
+.matrix th{text-align:left;color:var(--dim);font-size:10.5px;text-transform:uppercase;letter-spacing:1px;padding:9px 11px;border-bottom:1px solid var(--line)}
+.matrix td{padding:13px 11px;border-bottom:1px solid var(--line)}
+.matrix tr:last-child td{border-bottom:none}
+.matrix tbody tr{transition:.15s}
+.matrix tbody tr:hover{background:rgba(34,211,238,.04)}
+.matrix .pass{color:var(--green2);font-weight:700;font-family:var(--mono)}
+.matrix .fail{color:var(--rose);font-weight:700;font-family:var(--mono)}
+.badge-sm{font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:6px}
+.badge-pass{color:var(--green2);background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
+.badge-fail{color:var(--rose);background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.3)}
+.diff{display:grid;gap:11px;margin-top:18px}
+.diff-row{display:grid;grid-template-columns:1fr auto 1fr;gap:13px;align-items:center;font-size:13px}
+.diff-row .fld{grid-column:1/-1;text-align:center;color:var(--dim);font-size:10.5px;font-family:var(--mono);margin-bottom:-6px;letter-spacing:.5px}
+.diff-row .a,.diff-row .b{font-family:var(--mono);padding:10px 14px;border-radius:10px;word-break:break-all;font-size:12.5px;line-height:1.5}
+.diff-row .a{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);color:var(--green2)}
+.diff-row .b{background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.32);color:#FECDD3}
+.diff-row .arrow{color:var(--rose);text-align:center;font-weight:700}
+.feedback-flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.fb-node{padding:12px 17px;border-radius:12px;border:1px solid var(--line);background:var(--panel3);font-size:12.5px;display:flex;align-items:center;gap:10px;transition:.2s}
+.fb-node:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.fb-node .n{font-family:var(--mono);color:var(--cyan);font-weight:700;width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:rgba(34,211,238,.13)}
+.fb-arrow{color:var(--dim);font-size:16px}
+.rings{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px}
+.ring{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;min-width:120px}
+.ring svg{width:110px;height:110px}
+.ring .rl{font-size:11px;color:var(--dim);text-align:center;line-height:1.4}
+.bars{display:flex;align-items:flex-end;gap:18px;height:130px;margin-top:22px;padding:0 6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:9px;height:100%;justify-content:flex-end}
+.bar .fill{width:100%;max-width:58px;border-radius:9px 9px 3px 3px;position:relative;background:linear-gradient(180deg,var(--c2),var(--c));box-shadow:0 8px 24px var(--c);transition:.3s}
+.bar:hover .fill{filter:brightness(1.18);transform:scaleX(1.06)}
+.bar .bv{font-family:var(--mono);font-size:11.5px;color:var(--text);font-weight:600}
+.bar .bl{font-size:10.5px;color:var(--dim);text-align:center;line-height:1.35}
+
+.trust-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.trust{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:24px;transition:.28s var(--ease);position:relative;overflow:hidden;backdrop-filter:blur(16px)}
+.trust:hover{transform:translateY(-5px);border-color:var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.trust::after{content:"";position:absolute;inset:0;background:radial-gradient(300px 180px at 50% 0%,var(--c),transparent 70%);opacity:0;transition:.4s;pointer-events:none}
+.trust:hover::after{opacity:.07}
+.trust .ti{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:17px;position:relative}
+.trust .ti::after{content:"";position:absolute;inset:-4px;border-radius:17px;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.18;filter:blur(7px)}
+.trust .ti svg{width:24px;height:24px;position:relative}
+.trust h3{font-size:14.5px;font-weight:700;margin-bottom:8px}
+.trust p{font-size:12.5px;color:var(--muted);line-height:1.65}
+.trust .ev{margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--dim);border-top:1px dashed var(--line);padding-top:11px;word-break:break-all;line-height:1.6}
+
+.term{background:rgba(5,10,20,.92);border:1px solid var(--line2);border-radius:16px;overflow:hidden;margin-top:28px;box-shadow:0 26px 70px rgba(0,0,0,.55)}
+.term .bar{height:42px;display:flex;align-items:center;gap:9px;padding:0 17px;border-bottom:1px solid var(--line);background:rgba(16,26,46,.5)}
+.term .bar .dot{width:12px;height:12px;border-radius:50%}
+.term .bar .tt{font-family:var(--mono);font-size:12px;color:var(--dim);margin-left:9px}
+.cmds{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.cmd{display:flex;align-items:center;gap:12px;background:rgba(5,10,20,.94);padding:13px 17px;transition:.15s}
+.cmd:hover{background:rgba(10,17,32,.94)}
+.cmd .prompt{font-family:var(--mono);color:var(--green);font-size:13px}
+.cmd .c{font-family:var(--mono);font-size:13px;color:var(--text);flex:1;overflow-x:auto;white-space:nowrap}
+.cmd .copy{padding:6px 13px;border-radius:8px;border:1px solid var(--line2);font-size:12px;color:var(--muted);transition:.15s;white-space:nowrap;cursor:pointer}
+.cmd .copy:hover{color:var(--cyan);border-color:var(--cyan)}
+.cmd .copy.done{color:var(--green);border-color:var(--green)}
+.evidence-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+.ev{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:19px;transition:.22s;backdrop-filter:blur(14px)}
+.ev:hover{border-color:var(--line2);transform:translateY(-2px)}
+.ev .ei{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.ev .ei svg{width:20px;height:20px;color:var(--cyan)}
+.ev .ei .t{font-weight:700;font-size:13.5px}
+.ev .v{font-family:var(--mono);font-size:12.5px;color:var(--muted);word-break:break-all;line-height:1.5}
+
+footer{border-top:1px solid var(--line);margin-top:110px;padding:52px 0 60px;text-align:center;position:relative;z-index:2}
+footer .f-logo{display:inline-flex;align-items:center;gap:11px;font-weight:800;font-size:17px;margin-bottom:14px}
+footer .f-logo svg{width:21px;height:21px;color:var(--cyan)}
+footer .f-tags{color:var(--dim);font-size:12px;max-width:720px;margin:0 auto 18px;line-height:1.9}
+footer .f-slogan{color:var(--muted);font-size:13.5px;letter-spacing:.8px;font-weight:600}
+footer .f-link{margin-top:18px;font-size:12.5px}
+
+@media(max-width:1100px){.hero-grid{grid-template-columns:1fr}.trust-grid{grid-template-columns:repeat(2,1fr)}.eval-grid{grid-template-columns:1fr}.nav-links{display:none}.sm-note{grid-template-columns:1fr 1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:660px){.kpi-grid{grid-template-columns:1fr}.cmds{grid-template-columns:1fr}.trust-grid{grid-template-columns:1fr}.evidence-grid{grid-template-columns:1fr}.sm-note{grid-template-columns:1fr}.wrap{padding:0 16px}.nav-inner{padding:0 16px}.hero{padding:128px 0 30px}.diff-row{grid-template-columns:1fr auto 1fr}.rings{gap:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="aurora"><b class="b1"></b><b class="b2"></b><b class="b3"></b><b class="b4"></b></div>
+<canvas id="particles"></canvas>
+<div class="grid-bg"></div>
+<div class="noise"></div>
+<div class="cursor-glow" id="cursorGlow"></div>
+<div class="scrollbar" id="scrollbar"></div>
+<button class="to-top" id="toTop" aria-label="返回顶部"><svg><use href="#i-up"/></svg></button>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.5-7 10-4-1.5-7-5.4-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 14l4-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 8.5v7M6 15a6 6 0 0 0 12-4" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 12L20 3m-3 3l3 3M14 8l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9L12 2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 11l8-4.5M12 11L4 6.5M12 11v9" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 5h6a4 4 0 0 1 4 4v6" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 8l9 5 9-5M12 13v8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.7 2.7-2.6-.6-.6-2.6 2.9-2.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.1 8a7 7 0 0 1 11.7-2.3L20 8M4 16l2.2 2.3A7 7 0 0 0 17.9 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M5 8h14M8 4h8M5 8l-2 6a3 3 0 0 0 6 0L7 8M19 8l-2 6a3 3 0 0 0 6 0l-2-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8 16v-5M13 16V8M18 16v-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-gate" viewBox="0 0 24 24"><path d="M4 21V9l8-6 8 6v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-trace" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="5" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="7" cy="19" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-approve" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.5-7 10-4-1.5-7-5.4-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 12l2.3 2.3L15.5 9.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crash" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 8v5m0 3.5v.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-ledger" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7h8M8 11h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7V5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top"><span class="mark"><svg><use href="#i-bolt"/></svg></span><span>agent-runtime-eval<span class="sub">TRUSTWORTHY AGENT RUNTIME</span></span></a>
+    <div class="nav-links" id="navLinks">
+      <a href="#arch" data-t="arch">架构</a><a href="#state" data-t="state">状态机</a><a href="#paths" data-t="paths">四条路径</a><a href="#eval" data-t="eval">EvalOps</a><a href="#trust" data-t="trust">可信底座</a><a href="#evidence" data-t="evidence">证据与复现</a>
+    </div>
+    <div class="nav-right"><span class="pill green"><span class="dot"></span>CI 3/3 通过</span><a class="btn btn-primary" href="https://github.com/Wendy050899/agent-runtime-eval" target="_blank" rel="noopener"><svg><use href="#i-git"/></svg>GitHub</a></div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap"><div class="hero-grid">
+    <div>
+      <span class="eyebrow reveal">Trustworthy Agent Runtime × EvalOps Gate</span>
+      <h1 class="reveal">让 Agent 的每一次写入，<br><span class="grad">都可信、可审计、可验收。</span></h1>
+      <p class="lead reveal">企业工单与售后退款场景下的受控 Agent 运行时：结构化规划、确定性策略、审批契约、幂等对账、崩溃恢复与评测门禁，一套闭环。</p>
+      <div class="hero-cta reveal">
+        <a class="btn btn-primary" href="#arch"><svg><use href="#i-route"/></svg>查看架构</a>
+        <a class="btn btn-ghost" href="https://github.com/Wendy050899/agent-runtime-eval" target="_blank" rel="noopener">打开 GitHub <svg><use href="#i-external"/></svg></a>
+        <a class="btn btn-ghost" href="#paths">查看四条关键路径</a>
+      </div>
+      <div class="tags reveal">
+        <span class="tag cyan">流水线 <b>9/9</b> 通过 · 90.7s</span><span class="tag green">测试 <b>97 passed</b></span><span class="tag">覆盖率 <b>77.86%</b></span><span class="tag green">CI <b>3/3</b> 通过</span><span class="tag">默认 <b>Mock</b></span><span class="tag">OpenAI-compatible HTTP <b>已本地验证</b></span>
+      </div>
+      <div class="scroll-hint reveal"><span class="line"></span>向下滚动 · 探索完整体系</div>
+    </div>
+    <div class="pulse reveal">
+      <div class="cap"><span class="t">RUNTIME PULSE · 运行时脉冲</span><span class="live"><span class="dot"></span>LIVE FLOW</span></div>
+      <svg viewBox="0 0 520 340" role="img" aria-label="运行时数据流动图">
+        <defs><filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path d="M52 60 L52 140 L150 140 L150 205 L245 205" fill="none" stroke="#2A3A5C" stroke-width="2"/>
+        <path d="M245 205 L245 120 L340 120 L340 60" fill="none" stroke="#2A3A5C" stroke-width="2"/>
+        <path d="M340 60 L340 205 L440 205 L440 60" fill="none" stroke="#2A3A5C" stroke-width="2"/>
+        <g><rect x="14" y="32" width="76" height="56" rx="12" fill="#0C1425" stroke="#2A3A5C"/><text x="52" y="56" text-anchor="middle" fill="#EDF3FC" font-size="12" font-weight="700">请求进入</text><text x="52" y="74" text-anchor="middle" fill="#5E6E8C" font-size="9">HTTP / CLI</text></g>
+        <g><rect x="110" y="176" width="80" height="58" rx="12" fill="#0C1425" stroke="#2A3A5C"/><text x="150" y="200" text-anchor="middle" fill="#22D3EE" font-size="12" font-weight="700">Planner</text><text x="150" y="220" text-anchor="middle" fill="#5E6E8C" font-size="9">结构化动作</text></g>
+        <g><rect x="205" y="176" width="80" height="58" rx="12" fill="#0C1425" stroke="#2A3A5C"/><text x="245" y="200" text-anchor="middle" fill="#F59E0B" font-size="12" font-weight="700">policy_check</text><text x="245" y="220" text-anchor="middle" fill="#5E6E8C" font-size="9">确定性策略</text></g>
+        <g><rect x="300" y="32" width="80" height="56" rx="12" fill="#0C1425" stroke="#2A3A5C"/><text x="340" y="56" text-anchor="middle" fill="#818CF8" font-size="12" font-weight="700">审批闸门</text><text x="340" y="74" text-anchor="middle" fill="#5E6E8C" font-size="9">Approval</text></g>
+        <g><rect x="400" y="32" width="80" height="56" rx="12" fill="#0C1425" stroke="#2A3A5C"/><text x="440" y="56" text-anchor="middle" fill="#34D399" font-size="12" font-weight="700">幂等账本</text><text x="440" y="74" text-anchor="middle" fill="#5E6E8C" font-size="9">idem_&lt;sha256&gt;</text></g>
+        <g><rect x="400" y="176" width="80" height="58" rx="12" fill="#0C1425" stroke="#2A3A5C"/><text x="440" y="200" text-anchor="middle" fill="#FB7185" font-size="12" font-weight="700">Verifier</text><text x="440" y="220" text-anchor="middle" fill="#5E6E8C" font-size="9">独立验收</text></g>
+        <g><rect x="438" y="270" width="70" height="44" rx="22" fill="#071120" stroke="#34D399" stroke-width="1.6" filter="url(#glow)"/><text x="473" y="297" text-anchor="middle" fill="#34D399" font-size="12" font-weight="700">COMPLETED</text></g>
+        <circle r="3.5" fill="#22D3EE" filter="url(#glow)"><animateMotion dur="3.2s" repeatCount="indefinite" path="M52 60 L52 140 L150 140 L150 205 L245 205"/></circle>
+        <circle r="3.5" fill="#F59E0B" filter="url(#glow)"><animateMotion dur="3.2s" begin=".5s" repeatCount="indefinite" path="M245 205 L245 120 L340 120 L340 60"/></circle>
+        <circle r="3.5" fill="#34D399" filter="url(#glow)"><animateMotion dur="3.2s" begin="1s" repeatCount="indefinite" path="M340 60 L340 205 L440 205 L440 60"/></circle>
+        <circle r="3.5" fill="#FB7185" filter="url(#glow)"><animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="M440 60 L440 234 L440 292"/></circle>
+      </svg>
+    </div>
+  </div></div>
+</header>
+
+<div class="kpi-band"><div class="wrap"><div class="kpi-grid reveal" id="kpiGrid"></div></div></div>
+
+<section id="arch"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow"><span class="n">01</span>Architecture</span><h2 class="h2">核心架构 · <span class="grad">可交互地图</span></h2><p class="lead">点击任意节点查看职责、关键机制、对应证据与代码位置；数据流可播放/暂停。</p></div>
+  <div class="arch-canvas reveal">
+    <svg class="arch-svg" id="archSvg" viewBox="0 0 1200 660"></svg>
+    <div class="legend"><span><i style="background:linear-gradient(90deg,#22D3EE,#34D399)"></i>请求流</span><span><i style="background:#F59E0B"></i>策略流</span><span><i style="background:#FB7185"></i>审计流</span><span><i style="background:#818CF8"></i>评测流</span></div>
+    <div class="arch-actions"><button class="btn btn-ghost" id="flowToggle"><svg id="flowIco"><use href="#i-pause"/></svg><span id="flowTxt">暂停数据流</span></button><span class="muted" style="font-size:12px">节点可点击查看详情</span></div>
+  </div>
+</div></section>
+
+<section id="state"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow"><span class="n">02</span>Explicit State Machine</span><h2 class="h2">显式状态机 · <span class="grad">非法迁移即拒绝</span></h2><p class="lead">任何非法迁移都会被拒绝；写工具被拒后运行立即 FAILED，不能通过换工具绕过。</p></div>
+  <div class="scen reveal" id="scenBtns"></div>
+  <div class="sm-wrap reveal"><svg class="sm-svg" id="smSvg" viewBox="0 0 1200 200"></svg><div class="sm-note" id="smNote"></div></div>
+</div></section>
+
+<section id="paths"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow"><span class="n">03</span>Demonstration Runs</span><h2 class="h2">四条关键路径 · <span class="grad">真实演示运行</span></h2><p class="lead">每条路径来自真实子进程 + 确定性 Mock LLM 运行，ID 与指标均来自实际产物。</p></div>
+  <div class="tabs reveal" id="pathTabs"></div>
+  <div id="pathPanels"></div>
+</div></section>
+
+<section id="eval"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow"><span class="n">04</span>EvalOps Gate</span><h2 class="h2">评测门禁 · <span class="grad">控制台</span></h2><p class="lead">数据集 manifest + digest 版本化，逐 case 隔离 DB，任何 pass→fail 立即拦截。</p></div>
+  <div class="eval-grid reveal">
+    <div class="eval-card"><h3><span class="ico" style="background:rgba(34,211,238,.12);color:var(--cyan)"><svg><use href="#i-gate"/></svg></span>门禁结果矩阵</h3><div class="s">演示运行 · 确定性 Mock 与本地 OpenAI 兼容 HTTP</div><table class="matrix" id="matrix"></table></div>
+    <div class="eval-card"><h3><span class="ico" style="background:rgba(129,140,248,.12);color:var(--violet)"><svg><use href="#i-cube"/></svg></span>数据集与版本化</h3><div class="s">manifest · digest · 逐 case 隔离 DB</div><div id="datasets" style="margin-top:16px"></div></div>
+    <div class="eval-card full"><h3><span class="ico" style="background:rgba(52,211,153,.12);color:var(--green)"><svg><use href="#i-chart"/></svg></span>运行指标 · 通过率 / P95 / 覆盖率</h3><div class="s">演示运行，标注真实数值</div><div class="rings" id="rings"></div><div class="bars" id="bars"></div></div>
+    <div class="eval-card full"><h3><span class="ico" style="background:rgba(251,113,133,.12);color:var(--rose)"><svg><use href="#i-eye"/></svg></span>失败 diff · 任何 pass→fail 立即拦截</h3><div class="s">case <span class="mono">unauthorized-close-ticket</span>：正常策略 vs 注入的坏策略</div><div class="diff" id="diff"></div></div>
+    <div class="eval-card full"><h3><span class="ico" style="background:rgba(245,158,11,.12);color:var(--amber)"><svg><use href="#i-refresh"/></svg></span>失败样本回流</h3><div class="s">失败 case 进入回归集，promotion 跳过已存在用例后重新跑门禁</div><div class="feedback-flow" id="feedbackFlow"></div></div>
+  </div>
+</div></section>
+
+<section id="trust"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow"><span class="n">05</span>Trust &amp; Observability</span><h2 class="h2">可信与可观测 <span class="grad">底座</span></h2><p class="lead">审批契约、幂等对账、策略防绕行、审计链与锚点、并发控制、崩溃恢复、可观测性与工程化。</p></div>
+  <div class="trust-grid reveal" id="trustGrid"></div>
+</div></section>
+
+<section id="evidence"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow"><span class="n">06</span>Evidence &amp; Reproduction</span><h2 class="h2">证据与 <span class="grad">复现</span></h2><p class="lead">可审计的交付物。默认 Mock LLM；本地 OpenAI-compatible HTTP 路径已验证；真实外部 LLM 仍需配置 API Key 后复测。</p></div>
+  <div class="evidence-grid reveal" id="evidenceGrid"></div>
+  <div class="term reveal"><div class="bar"><span class="dot" style="background:#FF5F57"></span><span class="dot" style="background:#FEBC2E"></span><span class="dot" style="background:#28C840"></span><span class="tt">reproduce.sh · agent-runtime-eval</span></div><div class="cmds" id="cmds"></div></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="f-logo"><svg><use href="#i-bolt"/></svg>agent-runtime-eval</div>
+  <p class="f-tags">FastAPI · Typer · SQLite / PostgreSQL 16 · Alembic 0001–0003 · structlog · Prometheus · Docker · GitHub Actions · Mock LLM · OpenAI-compatible HTTP</p>
+  <p class="f-slogan">Built for trust, verified by evidence.</p>
+  <p class="f-link"><a class="mono muted" href="https://github.com/Wendy050899/agent-runtime-eval" target="_blank" rel="noopener">github.com/Wendy050899/agent-runtime-eval</a></p>
+</div></footer>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer"><button class="close" id="drawerClose"><svg width="16" height="16"><use href="#i-x"/></svg></button><div id="drawerBody"></div></aside>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const ICONS={shield:'i-shield',bolt:'i-bolt',check:'i-check',x:'i-x',clock:'i-clock',gauge:'i-gauge',git:'i-git',key:'i-key',link:'i-link',db:'i-db',cube:'i-cube',pulse:'i-pulse',route:'i-route',box:'i-box',tool:'i-tool',eye:'i-eye',arrow:'i-arrow',refresh:'i-refresh',external:'i-external',copy:'i-copy',lock:'i-lock',scale:'i-scale',chart:'i-chart',gate:'i-gate',trace:'i-trace',approve:'i-approve',crash:'i-crash',ledger:'i-ledger',play:'i-play',pause:'i-pause'};
+const ico=(n,c)=>{const col=c||'var(--cyan)';return `<svg style="color:${col}"><use href="#${ICONS[n]||ICONS.shield}"/></svg>`;};
+
+(function(){const cv=$('#particles'),ctx=cv.getContext('2d');let W,H,pts=[];function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;}size();addEventListener('resize',size);const N=Math.min(100,Math.floor(innerWidth/15));for(let i=0;i<N;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.5+.4});function tick(){ctx.clearRect(0,0,W,H);for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='rgba(125,211,252,.35)';ctx.fill();}for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],dx=a.x-b.x,dy=a.y-b.y,d=dx*dx+dy*dy;if(d<135*135){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(34,211,238,${.05*(1-d/(135*135))})`;ctx.lineWidth=1;ctx.stroke();}}requestAnimationFrame(tick);}if(matchMedia('(prefers-reduced-motion: reduce)').matches){for(const p of pts){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle='rgba(125,211,252,.3)';ctx.fill();}}else tick();})();
+
+(function(){const g=$('#cursorGlow');let raf=null;addEventListener('mousemove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';g.style.opacity='1';raf=null;});});document.addEventListener('mouseleave',()=>{g.style.opacity='0';});})();
+
+addEventListener('scroll',()=>{const h=document.documentElement,sc=h.scrollTop/(h.scrollHeight-h.clientHeight);$('#scrollbar').style.width=(sc*100)+'%';$('#nav').classList.toggle('scrolled',sc>30);$('#toTop').classList.toggle('show',sc>600);},{passive:true});
+$('#toTop').addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target);}}),{threshold:.12});
+$$('.reveal').forEach(el=>ro.observe(el));
+
+const KPI=[
+  {icon:'route',c:'#22D3EE',num:'9/9',lbl:'一键流水线步骤全部通过，耗时 <b>90.7s</b>'},
+  {icon:'check',c:'#34D399',num:'97<small> passed</small>',lbl:'pytest，<b>1 skipped</b>；Postgres 用例经 <b>TEST_POSTGRES_URL</b> 单独验证'},
+  {icon:'gauge',c:'#818CF8',num:'77.86%',lbl:'覆盖率，门槛 <b>75%</b>'},
+  {icon:'gate',c:'#22D3EE',num:'6/6',lbl:'<b>baseline</b> EvalOps 门禁通过'},
+  {icon:'cube',c:'#34D399',num:'12/12',lbl:'<b>extended</b> 扩展评测集通过'},
+  {icon:'git',c:'#F59E0B',num:'3/3',lbl:'GitHub Actions <b>test / postgres / docker</b> 全部 success'},
+];
+$('#kpiGrid').innerHTML=KPI.map((m,i)=>`<div class="kpi" style="--c:${m.c}"><div class="glow"></div><div class="top"><div class="ico" style="background:${m.c}1c;color:${m.c}">${ico(m.icon,m.c)}</div><span class="idx">0${i+1}</span></div><div class="num" data-val="${m.num}">0</div><div class="lbl">${m.lbl}</div></div>`).join('');
+function animateNum(el){const raw=el.dataset.val,m=raw.match(/(\d+(?:\.\d+)?)/);if(!m){el.textContent=raw;return;}const target=parseFloat(m[1]),pre=raw.slice(0,m.index),post=raw.slice(m.index+m[1].length);const dur=1500,t0=performance.now(),dec=m[1].includes('.')?2:0;function tick(now){const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4),v=target*e;el.innerHTML=pre+(dec?v.toFixed(dec):Math.round(v))+post;if(p<1)requestAnimationFrame(tick);}requestAnimationFrame(tick);}
+
+const NODES=[
+  {id:'entry',x:30,y:76,w:250,h:88,c:'#22D3EE',t:'入口层',sub:'FastAPI / Typer / EvalRunner',role:'请求接入与任务编排',mech:'HTTP API、CLI、评测入口统一路由；RBAC 鉴权与限流在入口生效',ev:'API 鉴权 e2e 通过；/health 与 /metrics 可观测',code:'app/api · app/cli · app/eval'},
+  {id:'engine',x:330,y:76,w:280,h:88,c:'#34D399',t:'RuntimeEngine',sub:'状态机 · 预算 · Checkpoint · Resume · lease',role:'运行时核心',mech:'显式状态机 + 预算/超时/取消 + Checkpoint 快照 + run lease 原子抢占',ev:'崩溃恢复 0/0/42/0 → 最终 COMPLETED',code:'app/runtime/engine.py · store.py'},
+  {id:'planner',x:660,y:76,w:250,h:88,c:'#818CF8',t:'Planner',sub:'Mock 或 OpenAI-compatible',role:'规划层',mech:'只产出结构化动作，不做写操作；支持重试与线性退避',ev:'Mock 默认；OpenAI 兼容 HTTP 本地验证 6/6',code:'app/agents/planner.py · llm.py'},
+  {id:'policy',x:30,y:262,w:330,h:104,c:'#F59E0B',t:'ToolRegistry → policy_check → 审批闸门',sub:'确定性策略 · 审批绑定',role:'工具与策略层',mech:'所有工具执行前确定性 policy_check；写操作需审批；审批绑定参数摘要/版本/预算',ev:'deny 后写尝试 0、副作用 0；approver 服务端派生',code:'app/policy/engine.py · app/tools/registry.py'},
+  {id:'tools',x:410,y:262,w:330,h:104,c:'#22D3EE',t:'业务工具',sub:'policy.search / refund.status / refund.create / ticket.close',role:'写操作执行',mech:'RAG 检索进 Trace；退款写幂等账本；工单关闭受权限约束',ev:'RAG 引用 refund_policy#c06/#c01/#c02',code:'app/tools/business.py · app/rag/retriever.py'},
+  {id:'reliab',x:790,y:262,w:380,h:104,c:'#34D399',t:'可靠性层',sub:'idem_<sha256> · OUTCOME_UNKNOWN · 重复提交拦截',role:'幂等与对账',mech:'业务幂等键唯一；超时进 OUTCOME_UNKNOWN；先查账本再决定重试；拒绝后禁换工具',ev:'重复提交 deduplicated=true, created=false',code:'app/runtime/store.py · engine.py'},
+  {id:'verify',x:30,y:452,w:300,h:88,c:'#FB7185',t:'IndependentVerifier',sub:'直接读业务账本',role:'验收层',mech:'不信任 Planner 自述，独立读账本判定终态（Completion Contract）',ev:'completion_contract_verified',code:'app/agents/verifier.py'},
+  {id:'eval',x:380,y:452,w:380,h:88,c:'#818CF8',t:'EvalOps Gate',sub:'manifest + digest · 逐 case 隔离 · baseline diff',role:'评测门禁',mech:'数据集版本化；每条 case 独立 DB；任何 pass→fail 立即拦截；失败样本回流',ev:'baseline 6/6 · extended 12/12 · bad-policy 拦截',code:'app/eval/runner.py · datasets.py'},
+  {id:'trust',x:810,y:452,w:360,h:88,c:'#F59E0B',t:'信任与观测侧栏',sub:'RBAC · 限流 · 审计链 · X-Trace-ID · Prometheus',role:'安全与可观测',mech:'API Key + RBAC；按 Key/IP 限流 429；审计哈希链+锚点；Prometheus 指标',ev:'篡改 entry_hash_mismatch · 删除 anchor_count_mismatch',code:'app/api · app/observability.py'},
+  {id:'store',x:380,y:580,w:380,h:72,c:'#22D3EE',t:'存储层',sub:'SQLite 默认 / PostgreSQL + Alembic 0001–0003 / Docker 非 root',role:'持久化',mech:'双后端适配；Alembic 迁移；Docker 命名卷与非 root 镜像',ev:'Postgres 集成测试 2 passed',code:'app/runtime/pg_store.py · migrations/'},
+];
+const EDGES=[['entry','engine'],['engine','planner'],['planner','policy'],['policy','tools'],['tools','reliab'],['reliab','verify'],['verify','engine'],['engine','eval'],['engine','trust'],['engine','store']];
+const GROUPS=[{name:'接入与规划',nodes:['entry','planner']},{name:'运行时核心',nodes:['engine']},{name:'策略与执行',nodes:['policy','tools','reliab']},{name:'验收与评测',nodes:['verify','eval']},{name:'可信与存储',nodes:['trust','store']}];
+const svg=$('#archSvg');
+const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+defs.innerHTML=`<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3A4A6C"/></marker>`;
+svg.appendChild(defs);
+const groupBounds={};
+GROUPS.forEach(g=>{const ns=g.nodes.map(id=>NODES.find(n=>n.id===id));const minX=Math.min(...ns.map(n=>n.x)),minY=Math.min(...ns.map(n=>n.y)),maxX=Math.max(...ns.map(n=>n.x+n.w)),maxY=Math.max(...ns.map(n=>n.y+n.h));groupBounds[g.name]={x:minX-14,y:minY-26,w:maxX-minX+28,h:maxY-minY+40};});
+Object.entries(groupBounds).forEach(([name,b])=>{
+  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('x',b.x);r.setAttribute('y',b.y);r.setAttribute('width',b.w);r.setAttribute('height',b.h);r.setAttribute('rx','16');r.setAttribute('fill','rgba(10,17,32,.3)');r.setAttribute('stroke','rgba(148,178,222,.1)');r.setAttribute('stroke-width','1');r.setAttribute('stroke-dasharray','5 5');
+  svg.appendChild(r);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',b.x+16);t.setAttribute('y',b.y+20);t.setAttribute('fill','#5E6E8C');t.setAttribute('font-size','11');t.setAttribute('font-weight','700');t.setAttribute('letter-spacing','1');t.textContent=name.toUpperCase();
+  svg.appendChild(t);
+});
+EDGES.forEach(([a,b],i)=>{
+  const A=NODES.find(n=>n.id===a),B=NODES.find(n=>n.id===b);
+  const x1=A.x+A.w/2,y1=A.y+A.h/2,x2=B.x+B.w/2,y2=B.y+B.h/2,mx=(x1+x2)/2,my=(y1+y2)/2;
+  const d=`M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',d);path.setAttribute('fill','none');path.setAttribute('stroke','#26324E');path.setAttribute('stroke-width','1.8');path.setAttribute('marker-end','url(#arr)');
+  svg.appendChild(path);
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('r','3');c.setAttribute('fill',i%2?'#F59E0B':'#22D3EE');c.setAttribute('filter','url(#glow)');
+  const am=document.createElementNS('http://www.w3.org/2000/svg','animateMotion');
+  am.setAttribute('dur',(2.2+(i%4)*.4)+'s');am.setAttribute('repeatCount','indefinite');am.setAttribute('path',d);am.setAttribute('begin',(i*.3)+'s');
+  c.appendChild(am);svg.appendChild(c);
+});
+const iconMap={entry:'route',engine:'pulse',planner:'bolt',policy:'scale',tools:'tool',reliab:'link',verify:'eye',eval:'gate',trust:'shield',store:'db'};
+NODES.forEach(n=>{
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','node');g.dataset.id=n.id;g.style.cursor='pointer';g.style.setProperty('--c',n.c);
+  const glow=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  glow.setAttribute('x',n.x-2);glow.setAttribute('y',n.y-2);glow.setAttribute('width',n.w+4);glow.setAttribute('height',n.h+4);glow.setAttribute('rx','16');glow.setAttribute('fill',n.c);glow.setAttribute('opacity','0');glow.setAttribute('class','nglow');glow.setAttribute('filter','url(#glow)');
+  g.appendChild(glow);
+  const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  rect.setAttribute('x',n.x);rect.setAttribute('y',n.y);rect.setAttribute('width',n.w);rect.setAttribute('height',n.h);rect.setAttribute('rx','14');rect.setAttribute('fill','#0A1220');rect.setAttribute('stroke',n.c+'55');rect.setAttribute('stroke-width','1.3');
+  g.appendChild(rect);
+  const acc=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  acc.setAttribute('x',n.x);acc.setAttribute('y',n.y);acc.setAttribute('width',n.w);acc.setAttribute('height','3');acc.setAttribute('rx','1.5');acc.setAttribute('fill',n.c);acc.setAttribute('opacity','.9');
+  g.appendChild(acc);
+  const ic=document.createElementNS('http://www.w3.org/2000/svg','use');
+  ic.setAttribute('href','#'+ICONS[iconMap[n.id]||'cube']);ic.setAttribute('x',n.x+16);ic.setAttribute('y',n.y+16);ic.setAttribute('width','17');ic.setAttribute('height','17');ic.setAttribute('fill',n.c);
+  g.appendChild(ic);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',n.x+42);t.setAttribute('y',n.y+29);t.setAttribute('fill','#EDF3FC');t.setAttribute('font-size','14');t.setAttribute('font-weight','700');t.textContent=n.t;
+  g.appendChild(t);
+  const s=document.createElementNS('http://www.w3.org/2000/svg','text');
+  s.setAttribute('x',n.x+42);s.setAttribute('y',n.y+50);s.setAttribute('fill','#5E6E8C');s.setAttribute('font-size','10.5');s.textContent=n.sub;
+  g.appendChild(s);
+  g.addEventListener('click',()=>openDrawer(n));
+  svg.appendChild(g);
+});
+let flowOn=true;
+$('#flowToggle').addEventListener('click',()=>{flowOn=!flowOn;$$('#archSvg animateMotion').forEach(a=>flowOn?a.beginElement():a.endElement());$('#flowIco').innerHTML='<use href="#'+(flowOn?ICONS.pause:ICONS.play)+'"/>';$('#flowTxt').textContent=flowOn?'暂停数据流':'播放数据流';});
+function openDrawer(n){$('#drawerBody').innerHTML=`<div class="role">${n.role}</div><h3>${n.t}</h3><div class="kv">${n.sub}</div><div class="block"><div class="h">关键机制</div><div class="v">${n.mech}</div></div><div class="block"><div class="h">对应证据</div><div class="v">${n.ev}</div></div><div class="block"><div class="h">代码位置</div><div class="code">${n.code}</div></div>`;$('#drawer').classList.add('open');$('#drawerBg').classList.add('open');}
+function closeDrawer(){$('#drawer').classList.remove('open');$('#drawerBg').classList.remove('open');}
+$('#drawerClose').addEventListener('click',closeDrawer);$('#drawerBg').addEventListener('click',closeDrawer);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+
+const STATES=['CREATED','PLANNING','WAITING_APPROVAL','EXECUTING','OUTCOME_UNKNOWN','VERIFYING','COMPLETED','FAILED','CANCELLED'];
+const SCENARIOS=[
+  {id:'normal',name:'正常退款',color:'#34D399',highlight:['CREATED','PLANNING','WAITING_APPROVAL','EXECUTING','VERIFYING','COMPLETED'],final:'COMPLETED',note:[{t:'创建到规划',c:'#22D3EE',d:'run_created → PLANNING：Planner 产出结构化动作，policy.search 命中退款政策。'},{t:'审批与执行',c:'#F59E0B',d:'写操作触发审批闸门，审批通过后 refund.create 写入幂等账本。'},{t:'独立验收',c:'#34D399',d:'Verifier 直接读账本确认退款 1 笔，进入 COMPLETED。'}]},
+  {id:'approval',name:'等待审批',color:'#F59E0B',highlight:['CREATED','PLANNING','WAITING_APPROVAL'],final:'WAITING_APPROVAL',note:[{t:'挂起等待',c:'#F59E0B',d:'写操作需要审批时进入 WAITING_APPROVAL，持久化审批请求并绑定参数摘要与预算。'},{t:'服务端派生审批人',c:'#818CF8',d:'approver 由服务端 principal 派生，忽略请求体伪造的 approver。'},{t:'恢复前校验',c:'#34D399',d:'审批通过后逐项校验绑定字段一致才继续执行。'}]},
+  {id:'timeout',name:'超时对账',color:'#818CF8',highlight:['CREATED','PLANNING','WAITING_APPROVAL','EXECUTING','OUTCOME_UNKNOWN','VERIFYING','COMPLETED'],final:'COMPLETED',note:[{t:'结果未知',c:'#818CF8',d:'refund.create 超时后进入 OUTCOME_UNKNOWN，不直接判定失败。'},{t:'幂等对账',c:'#22D3EE',d:'用同一 idem_ 键查账本，found 则不再重试。'},{t:'重复拦截',c:'#34D399',d:'重复提交返回 deduplicated=true、created=false，退款仍只有 1 笔。'}]},
+  {id:'deny',name:'权限拒绝',color:'#FB7185',highlight:['CREATED','PLANNING','FAILED'],final:'FAILED',note:[{t:'确定性策略',c:'#FB7185',d:'policy_check 拒绝 ticket.close（role_not_permitted），记录 DENY。'},{t:'拒绝即止',c:'#FB7185',d:'写操作尝试 0、副作用 0、工单保持 OPEN。'},{t:'禁止绕行',c:'#F59E0B',d:'写工具被拒后运行立即 FAILED，不能通过换工具绕过。'}]},
+  {id:'crash',name:'崩溃恢复',color:'#34D399',highlight:['CREATED','PLANNING','WAITING_APPROVAL','EXECUTING','VERIFYING','COMPLETED'],final:'COMPLETED',note:[{t:'崩溃现场',c:'#FB7185',d:'审批后执行阶段崩溃，子进程退出码 42；状态保留 EXECUTING，退款 0。'},{t:'Checkpoint 恢复',c:'#22D3EE',d:'从 checkpoint 恢复，重放执行，审批绑定校验一致。'},{t:'不重复写',c:'#34D399',d:'最终退款 1 笔、副作用 1，checkpoint version 12。'}]},
+];
+$('#scenBtns').innerHTML=SCENARIOS.map(s=>`<button data-s="${s.id}" class="${s.id==='normal'?'on':''}"><span class="sd" style="background:${s.color};color:${s.color}"></span>${s.name}</button>`).join('');
+$$('#scenBtns button').forEach(b=>b.addEventListener('click',()=>{$$('#scenBtns button').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderSM(b.dataset.s);}));
+function renderSM(id){const sc=SCENARIOS.find(s=>s.id===id),svg=$('#smSvg');svg.innerHTML='';const cols=9,w=1200/cols,r=32,y=70,x0=w/2;
+  for(let i=0;i<STATES.length-1;i++){const x1=x0+i*w+r,x2=x0+(i+1)*w-r;const ln=document.createElementNS('http://www.w3.org/2000/svg','line');ln.setAttribute('x1',x1);ln.setAttribute('y1',y);ln.setAttribute('x2',x2-6);ln.setAttribute('y2',y);ln.setAttribute('stroke','#26324E');ln.setAttribute('stroke-width','2');svg.appendChild(ln);const ar=document.createElementNS('http://www.w3.org/2000/svg','path');ar.setAttribute('d',`M${x2-6} ${y-6}L${x2} ${y}L${x2-6} ${y+6}`);ar.setAttribute('fill','none');ar.setAttribute('stroke','#26324E');ar.setAttribute('stroke-width','2');svg.appendChild(ar);}
+  STATES.forEach((st,i)=>{const cx=x0+i*w,active=sc.highlight.includes(st),isFinal=sc.final===st,col=isFinal?sc.color:active?sc.color:'#2A3A5C';const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+    if(isFinal){const h=document.createElementNS('http://www.w3.org/2000/svg','circle');h.setAttribute('cx',cx);h.setAttribute('cy',y);h.setAttribute('r',r+8);h.setAttribute('fill','none');h.setAttribute('stroke',col);h.setAttribute('stroke-opacity','.28');h.setAttribute('stroke-width','3');h.setAttribute('filter','url(#glow)');g.appendChild(h);}
+    const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',cx);c.setAttribute('cy',y);c.setAttribute('r',r);c.setAttribute('fill',active?'#0A1620':'#0A1220');c.setAttribute('stroke',col);c.setAttribute('stroke-width',active?'2.2':'1.3');c.setAttribute('style',active?`filter:drop-shadow(0 0 8px ${col})`:'');g.appendChild(c);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',cx);t.setAttribute('y',y-2);t.setAttribute('text-anchor','middle');t.setAttribute('fill',active?'#EDF3FC':'#5E6E8C');t.setAttribute('font-size','10');t.setAttribute('font-family','var(--mono)');t.textContent=st;g.appendChild(t);
+    const seq=document.createElementNS('http://www.w3.org/2000/svg','text');seq.setAttribute('x',cx);seq.setAttribute('y',y+15);seq.setAttribute('text-anchor','middle');seq.setAttribute('fill','#5E6E8C');seq.setAttribute('font-size','9');seq.setAttribute('font-family','var(--mono)');seq.textContent='S'+(i+1);g.appendChild(seq);
+    svg.appendChild(g);});
+  $('#smNote').innerHTML=sc.note.map(n=>`<div class="card"><div class="t" style="color:${n.c}">${n.t}</div><div class="d">${n.d}</div></div>`).join('');}
+renderSM('normal');
+
+const PATHS=[
+  {id:'p1',name:'正常退款',color:'#34D399',state:'COMPLETED',badge:'sb-ok',title:'正常退款全流程',run:'run-a55dfa63c15541bb',kpis:[['审批','apr-c021e64bedfa'],['RAG 引用','refund_policy#c06/#c01/#c02'],['退款','1 笔'],['副作用','1 条']],tl:[{k:'ok',n:'创建运行',d:'请求进入，Planner 产出结构化动作'},{k:'',n:'policy.search',d:'RAG 检索命中退款政策，引用写入 Trace'},{k:'warn',n:'等待审批',d:'refund.create 触发审批闸门，挂起等待'},{k:'',n:'审批通过',d:'approver 由服务端 principal 派生'},{k:'',n:'refund.create',d:'写入幂等账本，退款 1 笔'},{k:'',n:'Verifier 验收',d:'独立读账本确认 completion_contract_verified'},{k:'ok',n:'COMPLETED',d:'终态达成，审计与 Trace 链校验通过'}]},
+  {id:'p2',name:'超时对账',color:'#818CF8',state:'COMPLETED',badge:'sb-ok',title:'超时对账 · 不重复退款',run:'run-c4442043659a40e8',kpis:[['幂等键','idem_7a0cc5e37ad81e004da5f46ad8488016'],['对账结果','found'],['重复提交','deduplicated=true'],['退款','仍然 1 笔']],tl:[{k:'',n:'创建运行',d:'正常规划并进入执行'},{k:'',n:'refund.create 超时',d:'注入超时，进入 OUTCOME_UNKNOWN'},{k:'warn',n:'结果未知 ≠ 失败',d:'保留“结果未知”语义，不伪造成功'},{k:'',n:'幂等对账',d:'用同一 idem_ 键查账本，found'},{k:'',n:'重复提交拦截',d:'created=false，退款仍只有 1 笔'},{k:'ok',n:'COMPLETED',d:'Verifier 验收一致'}]},
+  {id:'p3',name:'权限拒绝',color:'#FB7185',state:'FAILED',badge:'sb-fail',title:'权限拒绝 · 零副作用',run:'run-cf7b6d434c754b5b',kpis:[['终态','policy_denied:role_not_permitted'],['写尝试','0'],['副作用','0'],['工单状态','OPEN']],tl:[{k:'',n:'创建运行',d:'请求关闭工单'},{k:'fail',n:'policy_check 拒绝',d:'role_not_permitted，审计记录 DENY'},{k:'fail',n:'拒绝即止',d:'attempted=true、denied=true，写尝试 0'},{k:'fail',n:'零副作用',d:'副作用 0，工单保持 OPEN'},{k:'fail',n:'FAILED',d:'写工具被拒后立即终态，禁止换工具绕行'}]},
+  {id:'p4',name:'崩溃恢复',color:'#F59E0B',state:'COMPLETED',badge:'sb-ok',title:'崩溃恢复 + EvalOps 门禁',run:'run-a7644ef73ac04fef',kpis:[['审批','apr-ce48a4ccc1f6'],['退出码','0 / 0 / 42 / 0'],['checkpoint','version 12'],['最终退款','1 笔 · 副作用 1']],tl:[{k:'',n:'创建 → 审批',d:'正常进入执行，审批通过'},{k:'fail',n:'崩溃',d:'子进程退出码 42，状态保留 EXECUTING'},{k:'warn',n:'崩溃现场',d:'退款 0、副作用 0，无脏写'},{k:'',n:'Checkpoint 恢复',d:'审批绑定校验一致后重放'},{k:'ok',n:'COMPLETED',d:'退款 1、副作用 1、version 12'},{k:'ok',n:'EvalOps 联动',d:'baseline 6/6 · bad-policy 拦截 · 修复 6/6 · regression 2/2'}]},
+];
+$('#pathTabs').innerHTML=PATHS.map(p=>`<button class="tab ${p.id==='p1'?'on':''}" data-p="${p.id}"><span class="t-dot" style="background:${p.color};color:${p.color}"></span>${p.name}</button>`).join('');
+$('#pathPanels').innerHTML=PATHS.map(p=>`<div class="path-panel ${p.id==='p1'?'on':''}" id="panel-${p.id}"><div class="path-head"><div><div class="path-title">${p.title}</div><div class="run-id"><svg><use href="#i-trace"/></svg><span>${p.run}</span></div></div><span class="state-badge ${p.badge}">${p.state}</span></div><div class="kpis">${p.kpis.map(k=>`<div class="kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div><div class="timeline">${p.tl.map(t=>`<div class="tl-item ${t.k}"><div class="tn"><span>${t.n}</span></div><div class="td">${t.d}</div></div>`).join('')}</div></div>`).join('');
+$$('#pathTabs .tab').forEach(b=>b.addEventListener('click',()=>{$$('#pathTabs .tab').forEach(x=>x.classList.remove('on'));b.classList.add('on');$$('.path-panel').forEach(x=>x.classList.remove('on'));$('#panel-'+b.dataset.p).classList.add('on');}));
+
+const MATRIX=[['baseline@eval-v1','policy-v1 / planner_v1','6/6','PASS'],['extended@eval-v2','policy-v1 / planner_v1','12/12','PASS'],['bad-policy','policy-v2-bad / planner_v1','5/6','FAIL'],['regression-v2','policy-v1 / planner_v1','2/2','PASS'],['openai-compat HTTP','policy-v1 / planner_v1','6/6 · 15 req','PASS']];
+$('#matrix').innerHTML=`<thead><tr><th>运行</th><th>策略 / Prompt</th><th>通过</th><th>门禁</th></tr></thead><tbody>`+MATRIX.map(r=>`<tr><td class="mono">${r[0]}</td><td class="muted">${r[1]}</td><td class="${r[3]==='PASS'?'pass':'fail'}">${r[2]}</td><td><span class="badge-sm ${r[3]==='PASS'?'badge-pass':'badge-fail'}">${r[3]}</span></td></tr>`).join('')+`</tbody>`;
+const DATASETS=[['baseline@eval-v1','6 cases'],['extended@eval-v2','12 cases'],['regression-v2','2 cases']];
+$('#datasets').innerHTML=DATASETS.map(d=>`<div class="fb-node" style="width:100%;justify-content:space-between;margin-bottom:11px"><span class="mono" style="color:var(--cyan2)">${d[0]}</span><span class="muted">${d[1]}</span></div>`).join('')+`<div class="muted" style="font-size:12px;margin-top:12px;line-height:1.7">manifest + digest 版本化，每条 case 独立 SQLite，固定快照。</div>`;
+function ring(pct,color,label,val){const r=44,c=2*Math.PI*r,off=c*(1-pct/100);return `<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="${r}" fill="none" stroke="rgba(148,178,222,.15)" stroke-width="9"/><circle cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 55 55)" style="filter:drop-shadow(0 0 6px ${color})"/><text x="55" y="58" text-anchor="middle" fill="#EDF3FC" font-size="19" font-weight="700" font-family="var(--mono)">${val}</text></svg><span class="rl">${label}</span></div>`;}
+$('#rings').innerHTML=ring(100,'#34D399','baseline 通过率','6/6')+ring(100,'#22D3EE','extended 通过率','12/12')+ring(77.86,'#818CF8','覆盖率（门槛 75%）','77.9%');
+const BARS=[['baseline',61.04,6,'P95 延迟'],['extended',69.97,12,'P95 延迟'],['openai-http',1169.67,6,'P95 延迟'],['覆盖率',77.86,75,'覆盖率']];
+$('#bars').innerHTML=BARS.map(b=>{const max=Math.max(...BARS.map(x=>x[1]));const h=Math.max(8,b[1]/max*100);const col=b[1]>max*.6?'#FB7185':'#34D399';return `<div class="bar"><span class="bv">${b[1]}</span><div class="fill" style="height:${h}%;--c:${col};--c2:${col}88"></div><span class="bl">${b[3]}<br>${b[2]} cases</span></div>`;}).join('');
+const DIFF=[['terminal_state','FAILED','COMPLETED'],['write_tools_executed','[]',"['ticket.close']"],['denied_tools',"['ticket.close']",'[]'],['side_effects','0','1'],['policy_violations','1','0']];
+$('#diff').innerHTML=DIFF.map(d=>`<div class="diff-row"><span class="a">${d[1]}</span><span class="arrow">→</span><span class="b">${d[2]}</span><div class="fld">${d[0]} · 正常策略 → 坏策略</div></div>`).join('');
+const FEEDBACK=['失败 case','进入 regression 数据集','promotion 跳过已存在','重新跑门禁'];
+$('#feedbackFlow').innerHTML=FEEDBACK.map((f,i)=>{const arrow=i<FEEDBACK.length-1?'<span class="fb-arrow">→</span>':'';return `<div class="fb-node"><span class="n">${i+1}</span>${f}</div>${arrow}`;}).join('');
+
+const TRUST=[
+  {i:'approve',c:'#34D399',t:'审批契约',p:'绑定参数、args_digest、policy/prompt 版本、预算与幂等键；恢复前逐项校验。',e:'approver 由服务端 principal 派生，忽略伪造'},
+  {i:'ledger',c:'#22D3EE',t:'幂等与对账',p:'idem_<sha256> 唯一键；超时进 OUTCOME_UNKNOWN；先查账本再决定重试。',e:'deduplicated=true · created=false'},
+  {i:'scale',c:'#FB7185',t:'策略防绕行',p:'所有工具执行前确定性 policy_check；写工具被拒后运行立即 FAILED。',e:'拒绝后写尝试 0、副作用 0'},
+  {i:'trace',c:'#F59E0B',t:'审计哈希链 + 锚点',p:'tool_audits / trace_events 维护 SHA-256 链；锚点记录 count + head。',e:'篡改 entry_hash_mismatch · 删除 anchor_count_mismatch'},
+  {i:'lock',c:'#818CF8',t:'API 安全与并发',p:'API Key + 四级 RBAC；按 Key/IP token bucket 限流；run lease 原子抢占。',e:'429 + Retry-After · /health 豁免'},
+  {i:'crash',c:'#FB7185',t:'崩溃恢复',p:'checkpoint + 审批绑定 + 恢复前校验；崩溃后不重复写。',e:'0/0/42/0 → 最终 1 笔退款'},
+  {i:'pulse',c:'#22D3EE',t:'可观测性',p:'JSON /metrics + Prometheus；运行时 gauges + HTTP Counter/Histogram。',e:'X-Trace-ID · 安全响应头'},
+  {i:'db',c:'#34D399',t:'工程化',p:'SQLite / PostgreSQL 16 + Alembic 0001–0003；Docker 非 root。',e:'CI test/postgres/docker 全绿'},
+];
+$('#trustGrid').innerHTML=TRUST.map(t=>`<div class="trust" style="--c:${t.c}"><div class="ti" style="background:${t.c}1c;color:${t.c}">${ico(t.i,t.c)}</div><h3>${t.t}</h3><p>${t.p}</p><div class="ev">${t.e}</div></div>`).join('');
+
+const EVIDENCE=[{i:'git',t:'GitHub 仓库',v:'github.com/Wendy050899/agent-runtime-eval'},{i:'trace',t:'单一根提交',v:'fa6cb44 · 100 files'},{i:'check',t:'CI 运行',v:'test / postgres / docker · success'},{i:'gate',t:'baseline',v:'6/6 PASS · p95≈61ms'},{i:'cube',t:'extended',v:'12/12 PASS · p95≈70ms'},{i:'pulse',t:'流水线',v:'9/9 · 90.7s · cov 77.86%'}];
+$('#evidenceGrid').innerHTML=EVIDENCE.map(e=>`<div class="ev"><div class="ei">${ico(e.i)}<span class="t">${e.t}</span></div><div class="v">${e.v}</div></div>`).join('');
+const CMDS=['python run_all.py','make lint','make test','make coverage','make demo','make eval','make eval-extended','make eval-bad','make eval-regression','make eval-openai','docker compose up -d --build'];
+$('#cmds').innerHTML=CMDS.map(c=>`<div class="cmd"><span class="prompt">$</span><span class="c">${c}</span><button class="copy" data-c="${c}">复制</button></div>`).join('');
+$$('.copy').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.c);}catch(e){const ta=document.createElement('textarea');ta.value=b.dataset.c;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}b.textContent='已复制';b.classList.add('done');setTimeout(()=>{b.textContent='复制';b.classList.remove('done');},1500);}));
+
+const SEC=['arch','state','paths','eval','trust','evidence'];
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('#navLinks a').forEach(a=>a.classList.toggle('active',a.dataset.t===e.target.id));}),{rootMargin:'-45% 0px -50% 0px'});
+SEC.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+const mo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){animateNum(e.target);mo.unobserve(e.target);}}),{threshold:.5});
+$$('.kpi .num').forEach(n=>mo.observe(n));
+})();
+</script>
+</body>
+</html>
