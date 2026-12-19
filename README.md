@@ -6,6 +6,18 @@
 
 > GitHub 仓库：[Wendy050899/agent-runtime-eval](https://github.com/Wendy050899/agent-runtime-eval)
 
+## 🖥️ 在线可视化大屏（Live Demo）
+
+[![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-打开可视化大屏-22D3EE?style=for-the-badge)](https://wendy050899.github.io/agent-runtime-eval/)
+
+| 入口 | 地址 |
+|---|---|
+| **在线大屏（推荐）** | **https://wendy050899.github.io/agent-runtime-eval/** |
+| 大屏直达链接 | https://wendy050899.github.io/agent-runtime-eval/showcase.html |
+| 大屏源文件 | [`showcase.html`](showcase.html)（GitHub 网页端只显示源码，请用上面的在线地址或本地浏览器打开） |
+
+> 大屏内容：运行时数据流、可点击架构图、9 状态显式状态机、四条真实演示路径（正常退款 / 超时对账 / 权限拒绝 / 崩溃恢复）、EvalOps 门禁矩阵与失败 diff、可信底座、复现命令。
+
 ## 1. 能力总览
 
 | 能力 | 实现位置 | 关键点 |
