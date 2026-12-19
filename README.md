@@ -14,9 +14,12 @@
 |---|---|
 | **在线大屏（推荐）** | **https://wendy050899.github.io/agent-runtime-eval/** |
 | 大屏直达链接 | https://wendy050899.github.io/agent-runtime-eval/showcase.html |
-| 大屏源文件 | [`showcase.html`](showcase.html)（GitHub 网页端只显示源码，请用上面的在线地址或本地浏览器打开） |
+| **项目详解（图表版）** | **https://wendy050899.github.io/agent-runtime-eval/guide.html** |
+| 大屏 / 详解源文件 | [`showcase.html`](showcase.html) · [`guide.html`](guide.html)（GitHub 网页端只显示源码，请用上面的在线地址或本地浏览器打开） |
 
 > 大屏内容：运行时数据流、可点击架构图、9 状态显式状态机、四条真实演示路径（正常退款 / 超时对账 / 权限拒绝 / 崩溃恢复）、EvalOps 门禁矩阵与失败 diff、可信底座、复现命令。
+>
+> 详解内容（`guide.html`）：问题 → 方案 → 结果、代码规模与模块职责、按模块覆盖率、一次退款请求的 13 步时序图、六大机制图解（状态机 / 审批契约 / 幂等对账 / 策略防绕行 / 审计链 / 可观测性）、演示路径对比、五套评测门禁图表与失败 diff、测试与 CI、技术栈图谱、已验证 / 未验证边界、复现命令。
 
 ## 1. 能力总览
 
