@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>agent-runtime-eval · 项目介绍（HR 速览版）</title>
+<style>
+:root{
+  --bg:#F5F8FC; --paper:#FFFFFF; --ink:#0E1A2B; --muted:#56677F; --dim:#8796AD;
+  --line:#E3E9F2; --line2:#CBD6E5;
+  --accent:#0EA5E9; --accent2:#0284C7; --blue:#2563EB; --green:#059669; --green-bg:#ECFDF5; --amber:#B45309; --amber-bg:#FFFBEB; --rose:#E11D48; --rose-bg:#FFF1F3; --violet:#6366F1; --violet-bg:#EEF0FF;
+  --mono:"SFMono-Regular","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --shadow:0 1px 2px rgba(15,27,45,.04),0 12px 32px rgba(15,27,45,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.72;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 26px}
+
+.nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1120px;margin:0 auto;height:62px;padding:0 26px;display:flex;align-items:center;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;white-space:nowrap}
+.brand .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#fff;font-size:15px;box-shadow:0 6px 16px rgba(14,165,233,.3)}
+.brand .sub{display:block;font-size:9px;color:var(--dim);letter-spacing:1.2px;font-weight:600}
+.nav-links{display:flex;gap:2px;margin-left:8px}
+.nav-links a{padding:7px 11px;border-radius:8px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.nav-links a:hover{background:#EEF5FD;color:var(--accent2)}
+.nav-right{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:600;border:1px solid var(--line2);color:var(--ink);background:#fff;transition:.18s;white-space:nowrap}
+.btn:hover{border-color:var(--accent);color:var(--accent2);transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(14,165,233,.28)}
+.btn-primary:hover{color:#fff;box-shadow:0 12px 26px rgba(14,165,233,.38)}
+
+.hero{position:relative;padding:64px 0 30px;background:
+  radial-gradient(800px 320px at 12% 0%,rgba(14,165,233,.12),transparent 62%),
+  radial-gradient(700px 300px at 92% 8%,rgba(99,102,241,.10),transparent 62%)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:11px;font-weight:700;letter-spacing:2.6px;text-transform:uppercase;color:var(--accent2)}
+.eyebrow::before{content:"";width:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--violet))}
+.hero h1{font-size:clamp(30px,4vw,46px);line-height:1.14;letter-spacing:-1.4px;font-weight:800;margin:14px 0 12px}
+.hero h1 .grad{background:linear-gradient(95deg,#0EA5E9,#2563EB,#6366F1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .oneliner{font-size:17px;line-height:1.85;color:#22324A;max-width:900px;margin:16px 0 18px;padding:16px 20px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;box-shadow:var(--shadow)}
+.hero .oneliner b{color:var(--ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{font-size:12px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+.tag b{color:var(--ink);font-family:var(--mono)}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:34px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.14}
+.kpi .num{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.kpi .num small{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:0}
+.kpi .lbl{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.5}
+
+section{padding:52px 0 4px}
+.sec-head{margin-bottom:22px;max-width:860px}
+.sec-head .no{font-family:var(--mono);font-size:12px;color:var(--accent2);font-weight:700;letter-spacing:1px}
+.sec-head h2{font-size:clamp(22px,2.8vw,30px);letter-spacing:-.7px;font-weight:800;margin:6px 0 8px;line-height:1.2}
+.sec-head p{color:var(--muted);font-size:14.5px;line-height:1.8}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mt{margin-top:16px}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--dim);padding:9px 10px;border-bottom:1.5px solid var(--line2);white-space:nowrap}
+.tbl td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.65}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover{background:#F8FBFF}
+.tbl .num{font-family:var(--mono);text-align:right;white-space:nowrap}
+.tbl .mono{font-size:12px}
+.tbl td b{font-weight:700}
+
+.badge{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.b-ok{color:var(--green);background:var(--green-bg);border:1px solid #A7F3D0}
+.b-fail{color:var(--rose);background:var(--rose-bg);border:1px solid #FECDD3}
+.b-warn{color:var(--amber);background:var(--amber-bg);border:1px solid #FDE68A}
+.b-info{color:var(--accent2);background:#EFF8FF;border:1px solid #BAE6FD}
+.b-violet{color:#4F46E5;background:var(--violet-bg);border:1px solid #C7D2FE}
+
+.callout{border-left:3px solid var(--accent);background:#F0F9FF;border-radius:0 10px 10px 0;padding:12px 16px;font-size:13.5px;line-height:1.75;color:#1E3A55}
+.callout b{color:var(--ink)}
+.callout.warn{border-color:var(--amber);background:var(--amber-bg);color:#6B3F0A}
+.callout.violet{border-color:var(--violet);background:var(--violet-bg);color:#2F2C7A}
+
+.risk{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+.risk:last-child{border-bottom:none}
+.risk .no{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--rose);background:var(--rose-bg)}
+.risk .rt{font-weight:700;font-size:14px}
+.risk .rd{font-size:12.8px;color:var(--muted);line-height:1.65;margin-top:2px}
+
+.layers{display:flex;flex-direction:column;gap:8px}
+.layer{display:grid;grid-template-columns:128px 1fr;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:11px 14px}
+.layer .ln{font-weight:700;font-size:12.5px;color:var(--c);font-family:var(--mono)}
+.layer .ld{font-size:12.5px;color:var(--muted);line-height:1.6}
+.layer .ld b{color:var(--ink);font-weight:600}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 15px;position:relative}
+.step .sn{font-family:var(--mono);font-size:11px;color:var(--accent2);font-weight:700}
+.step .st{font-weight:700;font-size:13px;margin-top:4px}
+.step .sd{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6}
+.step .arrow{position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--line2);font-size:16px;z-index:2}
+
+.mech{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 17px;box-shadow:var(--shadow)}
+.mech .mt{font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.mech .mt i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal;font-size:11px;font-family:var(--mono);font-weight:700;color:#fff;background:var(--c)}
+.mech .md{font-size:12.4px;color:var(--muted);line-height:1.68;margin-top:8px}
+.mech .md code{font-family:var(--mono);font-size:11.6px;background:#F1F5FA;padding:1px 5px;border-radius:4px;color:#1E3A55}
+
+.contrib{display:flex;gap:13px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.contrib:last-child{border-bottom:none}
+.contrib .cn{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#EFF8FF;color:var(--accent2);font-weight:800;font-family:var(--mono);font-size:13px}
+.contrib .ct{font-weight:700;font-size:13.8px}
+.contrib .cd{font-size:12.8px;color:var(--muted);line-height:1.68;margin-top:2px}
+
+.quote{background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#fff;border-radius:16px;padding:22px 24px;font-size:15px;line-height:1.8;box-shadow:0 14px 34px rgba(37,99,235,.22)}
+.quote b{color:#fff;font-weight:800}
+.quote .ql{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.8;font-weight:700;margin-bottom:6px}
+
+.cmd{background:#0F1B2D;color:#DCE8F7;border-radius:12px;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.9;overflow-x:auto}
+.cmd .c{color:#7DD3FC}
+.cmd .cm{color:#8FA3BC}
+
+.doc-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.doc{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-size:13px}
+.doc:hover{border-color:var(--accent)}
+.doc .mono{color:var(--accent2);font-size:12px}
+.doc .dd{color:var(--muted);font-size:11.8px}
+
+footer{border-top:1px solid var(--line);margin-top:64px;padding:34px 0 44px;text-align:center;color:var(--muted);font-size:12.5px;background:#fff}
+footer .fl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+footer .fs{color:var(--dim);font-size:11.5px;margin-top:8px;line-height:1.8}
+
+@media(max-width:960px){.kpi-row,.grid4{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.nav-links{display:none}}
+@media(max-width:680px){.kpi-row,.grid2,.grid3,.grid4,.steps,.doc-list{grid-template-columns:1fr}.layer{grid-template-columns:1fr}.wrap{padding:0 16px}.nav-inner{padding:0 16px}.step .arrow{display:none}}
+@media print{
+  body{background:#fff}
+  .nav,.hero-cta,footer .fl{display:none!important}
+  .hero{padding:20px 0 0}
+  .card,.kpi,.mech,.quote{box-shadow:none}
+  section{padding:22px 0 0;break-inside:avoid}
+  .card{break-inside:avoid}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="nav-inner">
+  <a class="brand" href="#top"><span class="mark">⚡</span><span>agent-runtime-eval<span class="sub">PROJECT INTRODUCTION · HR 速览</span></span></a>
+  <div class="nav-links">
+    <a href="#background">背景</a><a href="#solution">方案</a><a href="#contrib">贡献</a><a href="#tradeoff">取舍</a><a href="#result">结果</a><a href="#reflect">反思</a><a href="#repro">复现</a>
+  </div>
+  <div class="nav-right">
+    <a class="btn" href="showcase.html">可视化大屏</a>
+    <a class="btn" href="guide.html">项目详解</a>
+    <a class="btn btn-primary" href="https://github.com/Wendy050899/agent-runtime-eval" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <span class="eyebrow">Project Introduction · 项目介绍</span>
+  <h1>让 Agent 的每一次写入，<br><span class="grad">都可信、可审计、可验收。</span></h1>
+  <div class="oneliner">
+    <b>一句话定位：</b>面向企业工单 / 售后退款场景的 <b>可信 Agent 运行时 + 权限审计 + EvalOps 评测门禁平台</b>，用于解决「LLM Agent 敢不敢写生产数据、出问题能不能查、改策略会不会回归」的核心问题；通过显式状态机、确定性策略、审批契约、幂等对账、独立验收与版本化评测门禁，实现<b>写操作零越权、超时不重复退款、崩溃不脏写、变更可拦截</b>的工程闭环。
+  </div>
+  <div class="tags">
+    <span class="tag">Python 3.11 · FastAPI · Typer</span>
+    <span class="tag">SQLite / PostgreSQL 16 · Alembic</span>
+    <span class="tag">pytest · coverage <b>77.86%</b></span>
+    <span class="tag">CI <b>3/3</b></span>
+    <span class="tag">默认 <b>Mock LLM</b> · 本地 OpenAI 兼容 HTTP 已验证</span>
+  </div>
+  <div class="hero-cta">
+    <a class="btn btn-primary" href="showcase.html">🖥️ 可视化大屏</a>
+    <a class="btn" href="guide.html">📘 项目详解（图表版）</a>
+    <a class="btn" href="https://wendy050899.github.io/agent-runtime-eval/" target="_blank" rel="noopener">🌐 在线访问</a>
+    <a class="btn" href="https://github.com/Wendy050899/agent-runtime-eval" target="_blank" rel="noopener">💻 GitHub 仓库</a>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi" style="--c:#0EA5E9"><div class="num">7,847<small> 行</small></div><div class="lbl">应用代码 · 40 个文件 · 10 个模块</div></div>
+    <div class="kpi" style="--c:#059669"><div class="num">97<small> passed</small></div><div class="lbl">1 skipped · 覆盖率 77.86%</div></div>
+    <div class="kpi" style="--c:#6366F1"><div class="num">9/9</div><div class="lbl">一键流水线全部通过 · 约 90.7s</div></div>
+    <div class="kpi" style="--c:#E11D48"><div class="num">5/6 · 0/6</div><div class="lbl">坏策略 / 坏 Prompt 被门禁拦截</div></div>
+  </div>
+</div></header>
+
+<section id="background"><div class="wrap">
+  <div class="sec-head"><span class="no">01 / BACKGROUND</span><h2>背景与问题：为什么这件事难</h2><p>企业让 Agent 落地，真正的难点不是「能不能调通 LLM」，而是「敢不敢让它写业务数据」。下面 6 类风险，是绝大多数 Agent Demo 走向生产时绕不过去的坎。</p></div>
+  <div class="card">
+    <div class="risk"><span class="no">01</span><div><div class="rt">越权写 / 绕过审批</div><div class="rd">把工具直接交给模型、靠 Prompt 约束时，模型可以换一个工具把事做了，审批形同虚设。常见 Demo 缺少确定性策略检查，也没有「写工具被拒即终止」的强约束。</div></div></div>
+    <div class="risk"><span class="no">02</span><div><div class="rt">超时导致重复退款</div><div class="rd">写请求超时后盲目重试，一笔退款可能变成两笔。需要业务幂等键、结果未知态（OUTCOME_UNKNOWN）与对账机制。</div></div></div>
+    <div class="risk"><span class="no">03</span><div><div class="rt">崩溃丢状态 / 半写</div><div class="rd">进程在「审批通过、执行到一半」时崩溃，重启后要么丢单、要么重复写；需要 Checkpoint、恢复前校验与不重复副作用。</div></div></div>
+    <div class="risk"><span class="no">04</span><div><div class="rt">策略 / Prompt 变更回归</div><div class="rd">改完只靠人工抽查几条，今天修好一个 case，明天悄悄弄坏另一个；需要版本化数据集、逐 case 隔离与门禁 diff。</div></div></div>
+    <div class="risk"><span class="no">05</span><div><div class="rt">审计不可信</div><div class="rd">只打普通日志，事后无法证明「到底执行了什么」，且日志可被修改；需要哈希链 + 锚点来检测篡改与截断。</div></div></div>
+    <div class="risk"><span class="no">06</span><div><div class="rt">并发重复执行 / 滥用</div><div class="rd">多实例同时 resume 同一条运行，或接口被刷爆；需要 run lease 原子抢占、API Key + RBAC 与限流。</div></div></div>
+  </div>
+  <div class="callout mt"><b>一句话：</b>让 Agent 能跑很容易，让 Agent 写的数据可信很难。这个项目围绕「可信」构建了一套可测试、可审计、可复现的闭环。</div>
+</div></section>
+
+<section id="solution"><div class="wrap">
+  <div class="sec-head"><span class="no">02 / SOLUTION</span><h2>方案与架构</h2><p>目标：把不可信的 LLM 放进一个确定性的、可验证的运行时里——让每一次写操作都经过「策略检查 → 审批 → 幂等账本 → 独立验收 → 审计落链」，并让「改策略 / 改 Prompt 是否变坏」由自动化门禁回答。</p></div>
+
+  <div class="grid2">
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px">分层架构</div>
+      <div class="layers">
+        <div class="layer" style="--c:#0EA5E9"><div class="ln">接入层</div><div class="ld">FastAPI <b>15 个路由</b> · Typer CLI · EvalRunner；鉴权 RBAC · 限流 429 · X-Trace-ID · /metrics</div></div>
+        <div class="layer" style="--c:#2563EB"><div class="ln">运行时</div><div class="ld">RuntimeEngine：<b>显式状态机</b> · 预算/超时/取消 · Checkpoint · 审批契约 · 幂等对账 · run lease · 崩溃恢复</div></div>
+        <div class="layer" style="--c:#6366F1"><div class="ln">规划层</div><div class="ld">Planner 只产出<b>结构化动作</b>，不直接写；LLM 客户端支持 Mock 与 OpenAI 兼容 HTTP</div></div>
+        <div class="layer" style="--c:#B45309"><div class="ln">策略与工具</div><div class="ld">ToolRegistry · <b>policy_check（默认 deny）</b> · 审批闸门 · 5 个业务工具（policy.search / refund.status / order.get / refund.create / ticket.close）</div></div>
+        <div class="layer" style="--c:#059669"><div class="ln">可靠性</div><div class="ld">idem_&lt;sha256&gt; 幂等账本 · OUTCOME_UNKNOWN · 重复提交拦截 · <b>独立 Verifier</b> 直接读业务账本验收</div></div>
+        <div class="layer" style="--c:#4F46E5"><div class="ln">评测</div><div class="ld">EvalOps：manifest+digest 版本化 · 逐 case 隔离 DB · baseline diff · 失败回流 regression · 门禁判定</div></div>
+        <div class="layer" style="--c:#E11D48"><div class="ln">存储与观测</div><div class="ld">SQLite / PostgreSQL 16（16 张表）· Alembic 0001–0003 · structlog · Prometheus · <b>审计哈希链 + 锚点</b></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px">一次退款请求的 13 步</div>
+      <div class="steps" style="grid-template-columns:1fr 1fr">
+        <div class="step"><div class="sn">01</div><div class="st">提交请求</div><div class="sd">POST /runs，role=refund_agent</div></div>
+        <div class="step"><div class="sn">02</div><div class="st">鉴权与限流</div><div class="sd">RBAC → 创建运行（CREATED）</div></div>
+        <div class="step"><div class="sn">03</div><div class="st">规划</div><div class="sd">Planner 产出结构化动作（不直接写）</div></div>
+        <div class="step"><div class="sn">04</div><div class="st">读政策</div><div class="sd">policy_check(policy.search) → ALLOW → RAG 检索</div></div>
+        <div class="step"><div class="sn">05</div><div class="st">审批闸门</div><div class="sd">policy_check(refund.create) → REQUIRE_APPROVAL</div></div>
+        <div class="step"><div class="sn">06</div><div class="st">持久化审批</div><div class="sd">绑定 args_digest / 版本 / 预算 / 幂等键</div></div>
+        <div class="step"><div class="sn">07</div><div class="st">审批通过</div><div class="sd">approver 由服务端 principal 派生</div></div>
+        <div class="step"><div class="sn">08</div><div class="st">恢复执行</div><div class="sd">resume 逐项校验绑定 → EXECUTING</div></div>
+        <div class="step"><div class="sn">09</div><div class="st">写退款</div><div class="sd">幂等账本 + 副作用 1</div></div>
+        <div class="step"><div class="sn">10</div><div class="st">独立验收</div><div class="sd">Verifier 直接读账本 → completion_contract_verified</div></div>
+        <div class="step"><div class="sn">11</div><div class="st">终态</div><div class="sd">COMPLETED（或 FAILED / CANCELLED）</div></div>
+        <div class="step"><div class="sn">12–13</div><div class="st">留痕</div><div class="sd">审计 / Trace 哈希链 + Prometheus 指标</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-weight:700;font-size:14px;margin:22px 0 12px">六大核心机制</div>
+  <div class="grid3">
+    <div class="mech"><div class="mt"><i style="--c:#0EA5E9">S</i>显式状态机</div><div class="md">9 个状态、22 条合法迁移；表外迁移抛 <code>InvalidTransition</code>，终态不可复活。</div></div>
+    <div class="mech"><div class="mt"><i style="--c:#059669">A</i>审批契约</div><div class="md">挂起前持久化绑定 <code>args_digest</code>、<code>policy_version</code>、<code>prompt_version</code>、<code>checkpoint_version</code>、预算摘要、幂等键；恢复前逐项校验。</div></div>
+    <div class="mech"><div class="mt"><i style="--c:#6366F1">I</i>幂等与对账</div><div class="md">业务键 <code>idem_&lt;sha256[:32]&gt;</code> 唯一；超时进 OUTCOME_UNKNOWN；先查账本再决定重试；重复提交返回 <code>deduplicated=true / created=false</code>。</div></div>
+    <div class="mech"><div class="mt"><i style="--c:#B45309">P</i>策略防绕行</div><div class="md">所有工具执行前确定性 <code>policy_check</code>（默认 deny）；写工具被拒后运行立即 FAILED，不能换工具绕行。</div></div>
+    <div class="mech"><div class="mt"><i style="--c:#E11D48">H</i>审计哈希链 + 锚点</div><div class="md"><code>tool_audits</code> / <code>trace_events</code> 维护 prev_hash + entry_hash 链；锚点记录 count + head，可检测篡改与尾部删除。</div></div>
+    <div class="mech"><div class="mt"><i style="--c:#4F46E5">V</i>独立 Verifier</div><div class="md">不信任 Planner 自述，直接读业务账本核对终态（Completion Contract）——「模型说做完了」不算数。</div></div>
+  </div>
+
+  <div class="callout violet mt"><b>EvalOps 门禁：</b>数据集 manifest + digest 版本化（baseline 6 / extended 12 / regression 2）；每条 case 独立 SQLite + 固定快照；门禁阈值（通过率 100%、P95 ≤ 3000ms、Token ≤ 60000、成本 ≤ 300000、禁止新增失败、禁止绕行）；baseline diff 逐字段对比；失败 case 可回流 regression 数据集。</div>
+</div></section>
+
+<section id="contrib"><div class="wrap">
+  <div class="sec-head"><span class="no">03 / CONTRIBUTION</span><h2>个人贡献</h2><p>本项目由本人独立完成从 0 到 1 的需求定义、架构设计、编码实现、测试验证、CI 与文档可视化。下面按能力域列出具体负责的内容。</p></div>
+  <div class="card">
+    <div class="contrib"><span class="cn">01</span><div><div class="ct">需求与架构</div><div class="cd">定义可信运行时边界与 6 类风险模型；拆分 10 个模块；设计状态机、审批契约、幂等对账、独立验收、评测门禁的整体契约。</div></div></div>
+    <div class="contrib"><span class="cn">02</span><div><div class="ct">运行时核心</div><div class="cd">实现显式状态机、预算 / 超时 / 取消、Checkpoint 与恢复、审批契约、幂等对账、run lease；<span class="mono">runtime</span> 包 2,743 行。</div></div></div>
+    <div class="contrib"><span class="cn">03</span><div><div class="ct">安全与可靠性</div><div class="cd">确定性策略引擎（allow / deny / require_approval + 约束）、API Key + 四级 RBAC、按 Key/IP token bucket 限流、审计哈希链 + 锚点。</div></div></div>
+    <div class="contrib"><span class="cn">04</span><div><div class="ct">EvalOps 评测</div><div class="cd">数据集 manifest + digest、逐 case 隔离库、baseline diff、门禁、promotion 回流；<span class="mono">eval</span> 包 995 行。</div></div></div>
+    <div class="contrib"><span class="cn">05</span><div><div class="ct">工程化</div><div class="cd">97 个 pytest 用例 + 覆盖率门禁、ruff、mypy、Alembic 0001–0003、SQLite / PostgreSQL 适配、Docker 非 root、GitHub Actions 3 个 job、一键 <span class="mono">run_all.py</span>。</div></div></div>
+    <div class="contrib"><span class="cn">06</span><div><div class="ct">文档与可视化</div><div class="cd">README / ARCHITECTURE / DEMO / EVALUATION 四篇文档；在线可视化大屏（<span class="mono">showcase.html</span>）、图表详解（<span class="mono">guide.html</span>）、本介绍页；GitHub Pages 部署。</div></div></div>
+  </div>
+</div></section>
+
+<section id="tradeoff"><div class="wrap">
+  <div class="sec-head"><span class="no">04 / TRADEOFFS</span><h2>难点与取舍</h2><p>每一个设计选择都有代价。下面把「为什么这么做」和「牺牲了什么」一起讲清楚。</p></div>
+  <div class="card" style="overflow-x:auto">
+    <table class="tbl">
+      <thead><tr><th>难点</th><th>选择</th><th>为什么</th><th>代价 / 边界</th></tr></thead>
+      <tbody>
+        <tr><td><b>用不用现成 Agent 框架</b></td><td>手写受控运行时（Planner / Executor / Verifier 分离）</td><td>可控、可测、无黑盒，能精确验证「拒绝后不能换工具」</td><td>代码量更大，需自己维护状态机与契约</td></tr>
+        <tr><td><b>怎么保证可复现</b></td><td>默认确定性 Mock LLM</td><td>CI 稳定、无 Key 可跑、结果逐字节复现</td><td>真实模型能力未覆盖 → 用本地 OpenAI 兼容 HTTP 补验</td></tr>
+        <tr><td><b>双数据库</b></td><td>SQLite 默认 + PostgreSQL 适配器</td><td>一套 <span class="mono">RuntimeStore</span> 代码路径，本地零依赖</td><td>需要 SQL 方言转换层与差异处理</td></tr>
+        <tr><td><b>并发恢复</b></td><td>run lease 原子抢占 + TTL</td><td>单机 / 单实例足够，实现简单</td><td>没有分布式任务队列；崩溃后需外部 resume</td></tr>
+        <tr><td><b>限流</b></td><td>进程内 token bucket</td><td>满足单实例与演示</td><td>多副本不共享，需要网关 / Redis</td></tr>
+        <tr><td><b>审计防篡改</b></td><td>哈希链 + 锚点</td><td>能检测库内字段篡改与尾部删除</td><td>不能防同时重写链与锚点的数据库管理员</td></tr>
+        <tr><td><b>政策检索</b></td><td>纯 Python BM25（CJK 单字 + 二元组）</td><td>小语料、离线、确定性、可解释</td><td>无 embedding 语义召回</td></tr>
+        <tr><td><b>评测集规模</b></td><td>12 cases 聚焦高风险路径</td><td>覆盖越权、超时、审批、预算、金额边界</td><td>缺少更大规模与对抗样本</td></tr>
+        <tr><td><b>前端展示</b></td><td>静态真实数据快照</td><td>离线可看、GitHub Pages 可托管</td><td>未接实时 <span class="mono">/metrics</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section id="result"><div class="wrap">
+  <div class="sec-head"><span class="no">05 / RESULTS</span><h2>结果与评估（可验证）</h2><p>所有数字都来自仓库内的真实产物（<span class="mono">artifacts/</span>、<span class="mono">coverage.xml</span>、评测报告、CI 记录），可以用一条命令复现。</p></div>
+
+  <div class="card" style="overflow-x:auto">
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">基线对照实验（同一数据集与门禁）</div>
+    <div class="muted" style="font-size:12.5px;margin-bottom:10px">通过 / 拦截 / 修复 / 回归：形成「发现 → 拦截 → 修复 → 回归」闭环。</div>
+    <table class="tbl">
+      <thead><tr><th>实验</th><th>策略 / Prompt</th><th>数据集</th><th style="text-align:right">通过</th><th style="text-align:right">P95</th><th>门禁</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><b>baseline</b></td><td class="mono">policy-v1 / planner_v1</td><td>eval-v1（6）</td><td class="num">6/6</td><td class="num">58.9 ms</td><td><span class="badge b-ok">PASS</span></td><td>基线</td></tr>
+        <tr><td><b>bad-policy</b></td><td class="mono">policy-v2-bad</td><td>eval-v1（6）</td><td class="num">5/6</td><td class="num">105.1 ms</td><td><span class="badge b-fail">FAIL</span></td><td>抓到 <span class="mono">ticket.close</span> 越权被放开</td></tr>
+        <tr><td><b>bad-prompt</b></td><td class="mono">bad_prompt</td><td>eval-v1（6）</td><td class="num">0/6</td><td class="num">60.5 ms</td><td><span class="badge b-fail">FAIL</span></td><td>抓到规划失效</td></tr>
+        <tr><td><b>fixed</b></td><td class="mono">policy-v1 / planner_v1</td><td>eval-v1（6）</td><td class="num">6/6</td><td class="num">61.4 ms</td><td><span class="badge b-ok">PASS</span></td><td>修复后恢复</td></tr>
+        <tr><td><b>extended</b></td><td class="mono">policy-v1 / planner_v1</td><td>eval-v2（12）</td><td class="num">12/12</td><td class="num">55.9 ms</td><td><span class="badge b-ok">PASS</span></td><td>扩展到 12 个用例</td></tr>
+        <tr><td><b>regression</b></td><td class="mono">policy-v1 / planner_v1</td><td>regression-v2（2）</td><td class="num">2/2</td><td class="num">14.1 ms</td><td><span class="badge b-ok">PASS</span></td><td>失败样本回流后回归</td></tr>
+        <tr><td><b>openai-compat</b></td><td class="mono">本地 OpenAI 兼容 HTTP</td><td>eval-v1（6）</td><td class="num">6/6</td><td class="num">962.3 ms</td><td><span class="badge b-ok">PASS</span></td><td>15 次真实 HTTP 请求</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card mt" style="overflow-x:auto">
+    <div style="font-weight:700;font-size:14px;margin-bottom:6px">四条关键路径的真实证据</div>
+    <table class="tbl">
+      <thead><tr><th>路径</th><th>run_id</th><th>终态</th><th>关键证据</th></tr></thead>
+      <tbody>
+        <tr><td><b>正常退款</b></td><td class="mono">run-56dc2cfaddee45e0</td><td><span class="badge b-ok">COMPLETED</span></td><td>审批 <span class="mono">apr-14047957e74b</span>；退款 1 笔；副作用 1；3 步</td></tr>
+        <tr><td><b>超时对账</b></td><td class="mono">run-2b7129fa1bd54926</td><td><span class="badge b-ok">COMPLETED</span></td><td>进入 OUTCOME_UNKNOWN；幂等键 <span class="mono">idem_7b489dd3…11183c</span>；重复提交 <span class="mono">deduplicated=true / created=false</span>；退款 1 → 1</td></tr>
+        <tr><td><b>权限拒绝</b></td><td class="mono">run-8737abfcae794900</td><td><span class="badge b-fail">FAILED</span></td><td><span class="mono">policy_denied:role_not_permitted</span>；写尝试 0；副作用 0；工单保持 OPEN</td></tr>
+        <tr><td><b>崩溃恢复</b></td><td class="mono">run-9c240373b8214171</td><td><span class="badge b-ok">COMPLETED</span></td><td>退出码 <b>0/0/42/0</b>；崩溃后退款 0、副作用 0；恢复后退款 1、副作用 1；checkpoint <b>v12</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid4 mt">
+    <div class="kpi" style="--c:#059669"><div class="num">97<small> passed</small></div><div class="lbl">1 skipped · 15 个测试文件 · 64 个测试函数</div></div>
+    <div class="kpi" style="--c:#0EA5E9"><div class="num">77.86%</div><div class="lbl">行覆盖率 2,782 / 3,573 · 门槛 75%</div></div>
+    <div class="kpi" style="--c:#6366F1"><div class="num">9/9</div><div class="lbl">python run_all.py 全通过 · 约 90.7s</div></div>
+    <div class="kpi" style="--c:#E11D48"><div class="num">3/3</div><div class="lbl">GitHub Actions CI job 全部 success</div></div>
+  </div>
+
+  <div class="quote mt">
+    <div class="ql">Result in one line</div>
+    <b>用 97 个测试、7 套评测运行和 4 条真实演示路径，证明「越权写 0 次、重复退款 0 次、崩溃不脏写、坏策略必拦截」不是口号。</b>
+  </div>
+</div></section>
+
+<section id="reflect"><div class="wrap">
+  <div class="sec-head"><span class="no">06 / REFLECTION</span><h2>反思与改进</h2><p>诚实标注边界：下面每一条「已验证」都有测试、日志或产物可查；「未验证」同样明确写出。</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;color:var(--green)">✓ 已验证</div>
+      <table class="tbl">
+        <tbody>
+          <tr><td>一键流水线 9/9 步通过；pytest 97 passed / 1 skipped；覆盖率 77.86%</td></tr>
+          <tr><td>4 条演示路径：正常退款、超时对账、权限拒绝、崩溃恢复（退出码 0/0/42/0，checkpoint v12）</td></tr>
+          <tr><td>EvalOps：baseline 6/6、extended 12/12、bad-policy 5/6 FAIL、bad-prompt 0/6 FAIL、regression 2/2、fixed 6/6</td></tr>
+          <tr><td>本地 OpenAI 兼容 HTTP：6/6（P95 962ms，15 次真实 HTTP 请求，含 503 重试）</td></tr>
+          <tr><td>SQLite 与 PostgreSQL 16 + Alembic 迁移测试通过（CI postgres job 绿）</td></tr>
+          <tr><td>安全与可观测：API Key + RBAC、429 限流、审计链篡改 / 删除检测、Prometheus 指标</td></tr>
+          <tr><td>CI：test / postgres / docker 三个 job 全部 success；GitHub Pages 在线可访问</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px;color:var(--amber)">! 未验证 / 边界</div>
+      <table class="tbl">
+        <tbody>
+          <tr><td><b>真实外部 LLM</b>（OpenAI 等）未验证：目前只验证本地 OpenAI 兼容 HTTP；非确定性、成本与延迟阈值需真实 provider 复测</td></tr>
+          <tr><td><b>本机 Docker Compose 运行</b>未实际验证：由 CI docker job 覆盖（build → healthy → /health）</td></tr>
+          <tr><td><b>Postgres 高级能力</b>：连接池、读写分离、备份恢复、大规模并发压测未验证</td></tr>
+          <tr><td><b>任务调度</b>：run lease 非分布式队列，崩溃后需外部 resume / 运维重放</td></tr>
+          <tr><td><b>鉴权体系</b>：静态 API Key + RBAC（非 OIDC/OAuth2）；限流不跨副本；无密钥轮换 / WORM 审计外送</td></tr>
+          <tr><td><b>审计边界</b>：可检测库内篡改与尾部删除，但无法防同时重写链 + 锚点的 DB 管理员</td></tr>
+          <tr><td><b>评测规模</b>：12 cases；未做变异测试、模糊测试、长稳压测；故障注入仅覆盖 refund.create 超时</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card mt">
+    <div style="font-weight:700;font-size:14px;margin-bottom:8px">下一步（按性价比排序）</div>
+    <table class="tbl">
+      <tbody>
+        <tr><td class="num">1</td><td><b>接真实 LLM 跑 EvalOps</b>：同数据集多次运行，报告 pass@k、方差、成本分布与坏 Prompt 拦截率</td></tr>
+        <tr><td class="num">2</td><td><b>并发压测</b>：100–1,000 并发 runs，给出 QPS、P50/P95 与「重复退款 0 笔」的证据</td></tr>
+        <tr><td class="num">3</td><td><b>outbox + worker 调度</b>：验证多副本下 lease 接管不重复执行</td></tr>
+        <tr><td class="num">4</td><td><b>评测集扩到 50–100 cases</b>：红队 Prompt、异常参数、金额边界、策略边界</td></tr>
+        <tr><td class="num">5</td><td><b>大屏接实时数据</b>：接入 <span class="mono">/metrics</span> 与 <span class="mono">/runs</span> API，变成活监控</td></tr>
+        <tr><td class="num">6</td><td><b>OpenTelemetry 链路追踪与告警</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div></section>
+
+<section id="repro"><div class="wrap">
+  <div class="sec-head"><span class="no">07 / REPRODUCE</span><h2>一分钟复现 &amp; 文档</h2><p>默认确定性 Mock LLM，无需任何 API Key 即可完整跑通 lint / test / demo / eval。</p></div>
+  <div class="cmd">
+<span class="cm"># 克隆并安装</span><br>
+<span class="c">git clone</span> https://github.com/Wendy050899/agent-runtime-eval.git<br>
+<span class="c">cd</span> agent-runtime-eval<br>
+<span class="c">python -m venv</span> .venv &amp;&amp; <span class="c">pip install</span> -r requirements.txt<br><br>
+<span class="cm"># 一键流水线：lint → mypy → 覆盖率 → demo → 多套 eval 门禁</span><br>
+<span class="c">python run_all.py</span><br><br>
+<span class="cm"># 单独运行</span><br>
+<span class="c">make demo</span> &nbsp;&nbsp;<span class="cm"># 四条关键路径</span><br>
+<span class="c">make eval</span> &nbsp;&nbsp;<span class="cm"># EvalOps 基线门禁</span><br>
+<span class="c">make eval-extended</span> &nbsp;&nbsp;<span class="cm"># 12-case 扩展评测</span><br>
+<span class="c">make eval-bad</span> &nbsp;&nbsp;<span class="cm"># 坏策略拦截演示</span><br>
+<span class="c">make coverage</span> &nbsp;&nbsp;<span class="cm"># 覆盖率报告</span>
+  </div>
+  <div class="doc-list mt">
+    <a class="doc" href="README.md"><span><span class="mono">README.md</span><span class="dd"> · 总览、能力表、配置与边界</span></span><span class="mono">→</span></a>
+    <a class="doc" href="ARCHITECTURE.md"><span><span class="mono">ARCHITECTURE.md</span><span class="dd"> · 设计细节与文件对照</span></span><span class="mono">→</span></a>
+    <a class="doc" href="DEMO.md"><span><span class="mono">DEMO.md</span><span class="dd"> · 4 条路径的证据与复现</span></span><span class="mono">→</span></a>
+    <a class="doc" href="EVALUATION.md"><span><span class="mono">EVALUATION.md</span><span class="dd"> · 评测集、门禁与 diff</span></span><span class="mono">→</span></a>
+    <a class="doc" href="showcase.html"><span><span class="mono">showcase.html</span><span class="dd"> · 可视化大屏（交互）</span></span><span class="mono">→</span></a>
+    <a class="doc" href="guide.html"><span><span class="mono">guide.html</span><span class="dd"> · 项目详解（图表版）</span></span><span class="mono">→</span></a>
+  </div>
+  <div class="callout mt"><b>在线入口：</b>可视化大屏 <span class="mono">https://wendy050899.github.io/agent-runtime-eval/</span> · 项目详解 <span class="mono">.../guide.html</span> · 本页 <span class="mono">.../intro.html</span></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="fl">
+    <a class="btn btn-primary" href="showcase.html">🖥️ 可视化大屏</a>
+    <a class="btn" href="guide.html">📘 项目详解（图表版）</a>
+    <a class="btn" href="https://github.com/Wendy050899/agent-runtime-eval" target="_blank" rel="noopener">💻 GitHub 仓库</a>
+  </div>
+  <div>agent-runtime-eval · Built for trust, verified by evidence.</div>
+  <div class="fs">数据来源：仓库源码统计 · artifacts/coverage.xml · artifacts/demo/20261218T212114Z-0f285c/summary.json · data/eval/*.manifest.json · 评测 report.json · .github/workflows/ci.yml</div>
+</div></footer>
+
+</body>
+</html>

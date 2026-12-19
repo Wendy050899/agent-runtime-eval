@@ -6,6 +6,18 @@
 
 > GitHub 仓库：[Wendy050899/agent-runtime-eval](https://github.com/Wendy050899/agent-runtime-eval)
 
+## 👀 30 秒读懂（HR 速览）
+
+> **一句话定位**：面向企业工单 / 售后退款场景的**可信 Agent 运行时 + 权限审计 + EvalOps 评测门禁平台**——解决「LLM Agent 敢不敢写生产数据、出问题能不能查、改策略会不会回归」的核心问题。
+
+| 看点 | 数据 / 事实 |
+|---|---|
+| **解决什么** | 越权写、超时重复退款、崩溃脏写、策略 / Prompt 变更回归、审计不可信、并发重复执行 |
+| **怎么做** | 显式状态机（9 状态 / 22 条合法迁移）· 确定性策略（默认 deny）· 审批契约 · 幂等对账（`idem_<sha256>`）· 独立 Verifier · EvalOps 门禁 · 审计哈希链 + 锚点 |
+| **硬指标** | 7,847 行应用代码 / 40 个文件；pytest **97 passed / 1 skipped**；覆盖率 **77.86%**（门槛 75%）；一键流水线 **9/9 步**；CI **3/3 job** |
+| **可验证** | 4 条真实演示路径（崩溃恢复退出码 0/0/42/0 → COMPLETED、退款 1 笔）；坏策略 **5/6**、坏 Prompt **0/6** 被门禁拦截；修复后 6/6；失败样本回流 2/2 |
+| **完整介绍** | [📄 PROJECT_INTRO.md](PROJECT_INTRO.md)（一句话定位 → 背景问题 → 目标约束 → 方案架构 → 个人贡献 → 难点取舍 → 结果量化 → 反思）· 网页版 [intro.html](https://wendy050899.github.io/agent-runtime-eval/intro.html) |
+
 ## 🖥️ 在线可视化大屏（Live Demo）
 
 [![Live Demo](https://img.shields.io/badge/▶%20Live%20Demo-打开可视化大屏-22D3EE?style=for-the-badge)](https://wendy050899.github.io/agent-runtime-eval/)
@@ -15,7 +27,8 @@
 | **在线大屏（推荐）** | **https://wendy050899.github.io/agent-runtime-eval/** |
 | 大屏直达链接 | https://wendy050899.github.io/agent-runtime-eval/showcase.html |
 | **项目详解（图表版）** | **https://wendy050899.github.io/agent-runtime-eval/guide.html** |
-| 大屏 / 详解源文件 | [`showcase.html`](showcase.html) · [`guide.html`](guide.html)（GitHub 网页端只显示源码，请用上面的在线地址或本地浏览器打开） |
+| **项目介绍（HR 速览版）** | **https://wendy050899.github.io/agent-runtime-eval/intro.html** |
+| 大屏 / 详解 / 介绍源文件 | [`showcase.html`](showcase.html) · [`guide.html`](guide.html) · [`intro.html`](intro.html)（GitHub 网页端只显示源码，请用上面的在线地址或本地浏览器打开） |
 
 > 大屏内容：运行时数据流、可点击架构图、9 状态显式状态机、四条真实演示路径（正常退款 / 超时对账 / 权限拒绝 / 崩溃恢复）、EvalOps 门禁矩阵与失败 diff、可信底座、复现命令。
 >
