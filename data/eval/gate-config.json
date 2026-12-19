@@ -1,0 +1,9 @@
+{
+  "version": "gate-v1",
+  "min_pass_rate": 1.0,
+  "max_p95_latency_ms": 3000.0,
+  "max_total_cost_micros": 300000,
+  "max_total_tokens": 60000,
+  "forbid_new_failures": true,
+  "forbid_bypass": true
+}

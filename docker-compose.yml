@@ -1,0 +1,35 @@
+services:
+  api:
+    build:
+      context: .
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+    image: agent-runtime-eval:1.0.0
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_MODE: ${LLM_MODE:-mock}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      DATABASE_PATH: /app/state/runtime.db
+      POLICY_FILE: /app/data/policies/policy-v1.json
+      PROMPT_VERSION: ${PROMPT_VERSION:-planner_v1}
+      SQLITE_SYNCHRONOUS: ${SQLITE_SYNCHRONOUS:-NORMAL}
+      API_AUTH_REQUIRED: ${API_AUTH_REQUIRED:-true}
+      API_KEYS: "${API_KEYS:-admin-dev-key:admin:alice,approver-dev-key:approver:bob,viewer-dev-key:viewer:carol}"
+      API_RATE_LIMIT_PER_MINUTE: ${API_RATE_LIMIT_PER_MINUTE:-240}
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data:/app/data:ro
+      - runtime_state:/app/state
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  runtime_state:

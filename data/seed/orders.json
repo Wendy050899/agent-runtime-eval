@@ -1,0 +1,8 @@
+[
+  {"order_id": "ORD-1001", "customer_id": "CUST-001", "amount_cents": 19900, "refunded_cents": 0, "status": "PAID", "subject": "降噪耳机到货破损", "delivered_at": "2026-12-10T10:00:00+08:00"},
+  {"order_id": "ORD-1002", "customer_id": "CUST-002", "amount_cents": 8800, "refunded_cents": 0, "status": "PAID", "subject": "运动鞋尺码不合", "delivered_at": "2026-12-11T14:30:00+08:00"},
+  {"order_id": "ORD-1003", "customer_id": "CUST-003", "amount_cents": 25900, "refunded_cents": 0, "status": "PAID", "subject": "重复下单", "delivered_at": "2026-12-12T09:15:00+08:00"},
+  {"order_id": "ORD-1004", "customer_id": "CUST-004", "amount_cents": 6600, "refunded_cents": 0, "status": "PAID", "subject": "零食礼盒外包装破损", "delivered_at": "2026-12-13T16:20:00+08:00"},
+  {"order_id": "ORD-1005", "customer_id": "CUST-005", "amount_cents": 50000, "refunded_cents": 0, "status": "PAID", "subject": "高额退款异常单", "delivered_at": "2026-12-14T11:05:00+08:00"},
+  {"order_id": "ORD-1006", "customer_id": "CUST-006", "amount_cents": 12000, "refunded_cents": 0, "status": "PAID", "subject": "保温杯轻微划痕", "delivered_at": "2026-12-15T13:40:00+08:00"}
+]

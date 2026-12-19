@@ -1,0 +1,12 @@
+{
+  "updated_at": "2026-12-18T19:34:06.823595+00:00",
+  "snapshots": {
+    "snap-v1": {
+      "file": "snap-v1.json",
+      "version": 1,
+      "digest": "c1cff63140a2a960737571e72ae4e16b9065b3c9c48ef65396076f23fa5726e0",
+      "orders": 6,
+      "tickets": 6
+    }
+  }
+}

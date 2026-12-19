@@ -1,0 +1,16 @@
+# Runtime + dev dependencies, fully pinned for reproducible builds.
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+typer==0.15.1
+structlog==24.4.0
+python-dotenv==1.0.1
+psycopg[binary]==3.2.3
+alembic==1.14.0
+# dev / test
+pytest==8.3.4
+httpx==0.28.1
+ruff==0.8.6
+mypy==1.14.0
+pytest-cov==6.0.0
+prometheus-client==0.21.1

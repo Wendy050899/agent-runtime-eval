@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Full pipeline (lint, mypy, coverage, demo, eval gates)
+        run: python run_all.py --skip-install
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-runtime-eval-artifacts
+          path: artifacts/
+          if-no-files-found: ignore
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: agent_runtime
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d agent_runtime"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://app:app@127.0.0.1:5432/agent_runtime
+      TEST_POSTGRES_URL: postgresql://app:app@127.0.0.1:5432/agent_runtime
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Alembic upgrade on Postgres
+        run: python -m alembic upgrade head
+      - name: Postgres adapter and migration tests
+        run: python -m pytest tests/integration/test_postgres_store.py tests/integration/test_alembic_migration.py -q
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start
+        run: docker compose up -d --build
+        env:
+          PIP_INDEX_URL: https://pypi.org/simple
+      - name: Wait for healthy and probe
+        run: |
+          for i in $(seq 1 30); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' agent-runtime-eval-api-1 2>/dev/null || true)
+            if [ "$status" = "healthy" ]; then break; fi
+            sleep 2
+          done
+          docker compose ps
+          curl -fsS http://127.0.0.1:8000/health
+      - name: Container logs
+        if: always()
+        run: docker compose logs --tail 50
+      - name: Stop
+        if: always()
+        run: docker compose down

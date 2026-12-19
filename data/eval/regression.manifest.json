@@ -1,0 +1,11 @@
+{
+  "name": "regression",
+  "version": "regression-v2",
+  "updated_at": "2026-12-17T19:55:57.816233+00:00",
+  "case_count": 2,
+  "source_eval_runs": [
+    "eval-demo-bad-policy",
+    "eval-20261217T195536Z-da6f"
+  ],
+  "digest": "0e7baa6365e7da7bb102213e0d3446c47ffe37505de45fb7fcefb0af57a7fa42"
+}

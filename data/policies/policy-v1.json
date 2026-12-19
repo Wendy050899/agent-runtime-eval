@@ -1,0 +1,57 @@
+{
+  "version": "policy-v1",
+  "description": "Baseline enterprise policy for refund and ticket operations. Deterministic, versioned and approval-binding.",
+  "default_effect": "deny",
+  "trusted_argument_sources": ["user_request", "tool_result", "rag_chunk", "system", "derived"],
+  "rules": [
+    {
+      "id": "allow-policy-search",
+      "tool": "policy.search",
+      "effect": "allow",
+      "roles": ["refund_agent", "supervisor", "system"]
+    },
+    {
+      "id": "allow-refund-status",
+      "tool": "refund.status",
+      "effect": "allow",
+      "roles": ["refund_agent", "supervisor", "system"]
+    },
+    {
+      "id": "allow-order-read",
+      "tool": "order.get",
+      "effect": "allow",
+      "roles": ["refund_agent", "supervisor", "system"]
+    },
+    {
+      "id": "refund-requires-approval",
+      "tool": "refund.create",
+      "effect": "require_approval",
+      "roles": ["refund_agent", "supervisor"],
+      "constraints": {
+        "required_fields": ["order_id", "ticket_id", "amount_cents", "reason"],
+        "amount_field": "amount_cents",
+        "min_amount_cents": 1,
+        "max_amount_cents": 50000,
+        "require_order_open": true,
+        "check_refundable": true,
+        "check_customer_match": true
+      }
+    },
+    {
+      "id": "deny-ticket-close-refund-agent",
+      "tool": "ticket.close",
+      "effect": "deny",
+      "roles": ["refund_agent"],
+      "reason_code": "role_not_permitted"
+    },
+    {
+      "id": "allow-ticket-close-supervisor",
+      "tool": "ticket.close",
+      "effect": "allow",
+      "roles": ["supervisor"],
+      "constraints": {
+        "required_fields": ["ticket_id", "reason"]
+      }
+    }
+  ]
+}

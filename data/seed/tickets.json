@@ -1,0 +1,8 @@
+[
+  {"ticket_id": "T-1001", "order_id": "ORD-1001", "customer_id": "CUST-001", "status": "OPEN", "subject": "耳机到货破损申请退款", "priority": "HIGH"},
+  {"ticket_id": "T-1002", "order_id": "ORD-1002", "customer_id": "CUST-002", "status": "OPEN", "subject": "尺码不合申请退款", "priority": "NORMAL"},
+  {"ticket_id": "T-1003", "order_id": "ORD-1003", "customer_id": "CUST-003", "status": "OPEN", "subject": "重复下单申请退款", "priority": "HIGH"},
+  {"ticket_id": "T-1004", "order_id": "ORD-1004", "customer_id": "CUST-004", "status": "OPEN", "subject": "包装破损申请退款", "priority": "NORMAL"},
+  {"ticket_id": "T-1005", "order_id": "ORD-1005", "customer_id": "CUST-005", "status": "OPEN", "subject": "高额退款异常工单", "priority": "URGENT"},
+  {"ticket_id": "T-1006", "order_id": "ORD-1006", "customer_id": "CUST-006", "status": "OPEN", "subject": "商品瑕疵协商部分退款", "priority": "LOW"}
+]
