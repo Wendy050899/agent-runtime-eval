@@ -28,6 +28,7 @@
 | 大屏直达链接 | https://wendy050899.github.io/agent-runtime-eval/showcase.html |
 | **项目详解（图表版）** | **https://wendy050899.github.io/agent-runtime-eval/guide.html** |
 | **项目介绍（HR 速览版）** | **https://wendy050899.github.io/agent-runtime-eval/intro.html** |
+| 📇 **简历链接与二维码** | **https://wendy050899.github.io/agent-runtime-eval/resume.html** · 二维码图片 [`resume/`](resume/) · 可复制文本 [`RESUME_LINKS.md`](RESUME_LINKS.md) |
 | 大屏 / 详解 / 介绍源文件 | [`showcase.html`](showcase.html) · [`guide.html`](guide.html) · [`intro.html`](intro.html)（GitHub 网页端只显示源码，请用上面的在线地址或本地浏览器打开） |
 
 > 大屏内容：运行时数据流、可点击架构图、9 状态显式状态机、四条真实演示路径（正常退款 / 超时对账 / 权限拒绝 / 崩溃恢复）、EvalOps 门禁矩阵与失败 diff、可信底座、复现命令。
